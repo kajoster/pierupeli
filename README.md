@@ -9,7 +9,7 @@ Play: https://kajoster.github.io/pierupeli/
 
 ## Changing the game
 
-There is no build step. Prices, damage, looks and the level are in `js/data.js`. Drawings are in `js/art.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
+There is no build step. Prices, damage, outfits, pets and the levels are in `js/data.js`. Level 1 follows the original drawings, and later levels are put together from small pieces, always the same way for the same level number. Drawings are in `js/art.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
 
 To try it on a computer, run `python3 -m http.server` in this folder and open the address it prints.
 
