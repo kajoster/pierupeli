@@ -53,6 +53,8 @@ export const sfx = {
   no() { tone(160, 120, .2, 'square', .15); },
   flag() { tone(520, 530, .1, 'triangle', .25); tone(780, 790, .2, 'triangle', .25, .1); },
   win() { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.01, .22, 'square', .14, i * .13)); },
+  zap() { tone(1400, 180, .16, 'sawtooth', .16); hiss(.12, 3200, .4); },
+  boing() { tone(180, 720, .25, 'triangle', .35); },
   roar() { tone(130, 45, .8, 'sawtooth', .4); hiss(.6, 260, .5); }
 };
 // A tiny looping tune: a tuba-like bass and a plucky melody. The boss has its own faster one.

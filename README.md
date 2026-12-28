@@ -1,6 +1,6 @@
 # Fart Game (Pierupeli)
 
-A hand-drawn platform game for phones and computers. Fart to fly, collect Fart Coins, buy weapons and pets, and beat the King.
+A hand-drawn platform game for phones and computers. Fart to fly, collect Fart Coins, buy weapons and pets, and beat a new King in every level. It never ends, it only gets harder.
 
 Play: https://kajoster.github.io/pierupeli/
 
@@ -9,7 +9,7 @@ Play: https://kajoster.github.io/pierupeli/
 
 ## Changing the game
 
-There is no build step. Prices, damage, outfits, pets and the levels are in `js/data.js`. Level 1 follows the original drawings, and later levels are put together from small pieces, always the same way for the same level number. Drawings are in `js/art.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
+There is no build step. Prices, damage, outfits, pets, the list of Kings and how fast the game gets harder are in `js/data.js`. Levels are in `js/levels.js`: level 1 follows the original drawings, and later levels are put together from small pieces, always the same way for the same level number. What each King does is in `js/boss.js`. Drawings are in `js/art.js` and `js/bossart.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
 
 To try it on a computer, run `python3 -m http.server` in this folder and open the address it prints.
 

@@ -1,5 +1,6 @@
 // The felt-tip look: wobbly outlines, loose hatching and flat marker colours, like the original drawings.
 export const INK = '#20306b', BLUE = '#1b8fe0', PINK = '#c935b5', GREEN = '#3f9b3a';
+import {otherKing} from './bossart.js';
 const TAU = Math.PI * 2;
 let seed = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const wob = n => (rnd() - .5) * n;
@@ -54,12 +55,22 @@ function hat(c, id, t) { // origin: top middle of the head
   if (id === 'crown') poly(c, [[-17, 3], [-19, -20], [-8, -8], [0, -24], [8, -8], [19, -20], [17, 3]], '#ffd23c', INK, 3.5);
 }
 const RAINBOW = ['#f0304e', '#ff9a3c', '#ffd23c', '#6cc24a', '#4db4ff', '#a77bff'];
+const banana = (c, s) => { c.save(); c.scale(s, s); c.beginPath(); c.moveTo(-17, -9); c.quadraticCurveTo(0, 16, 19, -8); c.quadraticCurveTo(2, 1, -17, -9); c.closePath(); c.fillStyle = '#ffd23c'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.5; c.lineJoin = 'round'; c.stroke(); c.restore(); };
+const mine = (c, x, y, t) => { for (let i = 0; i < 6; i++) { const a = i * TAU / 6; line(c, [[x + Math.cos(a) * 11, y + Math.sin(a) * 11], [x + Math.cos(a) * 19, y + Math.sin(a) * 19]], INK, 5); } oval(c, x, y, 13, 13, '#3f9b3a', INK, 4); oval(c, x, y, 5, 5, Math.sin(t * 9) > 0 ? '#f0304e' : '#ffd23c', INK, 2.5); };
 export function weapon(c, id) { // origin: the hand, pointing right
   if (id === 'brush') { line(c, [[0, 0], [48, 0]], INK, 8); line(c, [[0, 0], [48, 0]], '#fff', 3.5); for (let i = 0; i < 6; i++) line(c, [[44 + i * 4, -13], [46 + i * 4, 13]], i % 2 ? '#4db4ff' : '#1b8fe0', 4); oval(c, 55, 0, 14, 14, null, INK, 3.5); }
   if (id === 'fan') { for (const k of [-1, 0, 1]) { c.save(); c.rotate(k * .24); poly(c, [[8, -5], [44, -6], [44, 6], [8, 5]], ['#ff8fd8', '#ffd23c', '#4db4ff'][k + 1], INK, 3.5); c.restore(); } poly(c, [[-4, -10], [16, -10], [16, 8], [6, 8], [4, 17], [-5, 17]], '#a77bff', INK, 3.5); }
   if (id === 'hammer') { line(c, [[0, 0], [66, 0]], INK, 10); line(c, [[0, 0], [66, 0]], '#e0a35c', 5); poly(c, [[52, -28], [86, -28], [86, 28], [52, 28]], '#b9bfcc', INK, 4.5); poly(c, [[72, -18], [62, 2], [70, 2], [65, 19], [79, -4], [71, -4], [78, -18]], '#ffd23c', INK, 2.5); }
   if (id === 'laser') { poly(c, [[-14, -13], [28, -13], [34, -7], [62, -7], [62, 1], [34, 1], [28, 6], [8, 6], [5, 16], [-5, 16], [-6, 6], [-14, 6]], '#f4f1ea', INK, 4); line(c, [[2, -4], [26, -4]], '#f0304e', 5); oval(c, 64, -3, 5, 7, '#f0304e', INK, 3); }
   if (id === 'rainbow') { poly(c, [[6, -9], [82, -11], [100, 0], [82, 11], [6, 9]], '#fff', INK, 4); RAINBOW.forEach((q, i) => line(c, [[14, -6 + i * 2.5], [82 - Math.abs(i - 2.5) * 2, -6 + i * 2.5]], q, 3)); line(c, [[8, -17], [8, 17]], '#a77bff', 7); }
+  if (id === 'boom') { c.save(); c.translate(22, -2); c.rotate(-.5); banana(c, 1.25); c.restore(); }
+  if (id === 'spray') { poly(c, [[-6, -12], [18, -12], [18, 18], [-6, 18]], '#c5e85a', INK, 4); poly(c, [[-1, -12], [1, -21], [22, -21], [22, -15], [13, -12]], '#59627f', INK, 3.5); line(c, [[0, 0], [12, 6]], '#2b3042', 4); for (let i = 0; i < 3; i++) oval(c, 32 + i * 9, -18 + (i % 2) * 5, 4, 4, '#c5e85a', INK, 2.5); }
+  if (id === 'ice') { poly(c, [[-8, -10], [30, -10], [50, -17], [50, 11], [30, 4], [10, 4], [7, 15], [-3, 15]], '#8fe3ff', INK, 4); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; line(c, [[14 - Math.cos(a) * 8, -3 - Math.sin(a) * 8], [14 + Math.cos(a) * 8, -3 + Math.sin(a) * 8]], '#fff', 3); } }
+  if (id === 'mine') mine(c, 26, 2, 0);
+  if (id === 'chain') { line(c, [[0, 0], [58, 0]], INK, 9); line(c, [[0, 0], [58, 0]], '#a77bff', 4.5); poly(c, [[56, -20], [80, -4], [70, -1], [86, 18], [58, 6], [68, 2]], '#ffd23c', INK, 3.5); }
+  if (id === 'bees') { oval(c, 20, -4, 24, 17, '#ffd23c', INK, 4); for (let i = 0; i < 3; i++) line(c, [[8 + i * 12, -18], [8 + i * 12, 10]], INK, 4); oval(c, 42, -4, 8, 10, INK, INK, 2); line(c, [[2, 8], [0, 18]], INK, 7); }
+  if (id === 'vamp') { poly(c, [[6, -8], [64, -13], [98, 2], [64, 12], [6, 8]], '#c1121f', INK, 4); line(c, [[14, -1], [80, 1]], '#ff9db0', 4); heart(c, 8, 0, 11); }
+  if (id === 'hole') { poly(c, [[-22, -18], [30, -18], [44, -26], [44, 14], [30, 6], [-22, 6]], '#2b3042', INK, 5); oval(c, 50, -6, 12, 20, '#6a4bd0', INK, 4.5); oval(c, 50, -6, 5, 11, '#000', null); oval(c, 4, -6, 9, 8, '#ff8fd8', INK, 3.5); line(c, [[2, 6], [0, 17]], INK, 7); }
   if (id === 'mega') { poly(c, [[-30, -22], [44, -22], [62, -34], [62, 20], [44, 9], [-30, 9]], PINK, INK, 5); poly(c, [[-14, -22], [-17, -38], [-6, -30], [2, -41], [10, -30], [21, -38], [18, -22]], '#ffd23c', INK, 3.5); oval(c, 8, -7, 10, 9, '#6cc24a', INK, 3.5); line(c, [[0, 9], [0, 18]], INK, 7); }
   if (id === 'wood') { poly(c, [[6, -5], [46, -7], [55, 0], [46, 6], [6, 5]], '#e0a35c', INK, 3.5); line(c, [[8, -11], [8, 11]], INK, 5); }
   if (id === 'gold') { poly(c, [[6, -7], [58, -8], [74, 0], [58, 8], [6, 7]], '#ffd23c', INK, 3.5); line(c, [[14, 0], [56, 0]], '#fff6b8', 3); line(c, [[8, -14], [8, 14]], '#f0304e', 6); }
@@ -68,7 +79,7 @@ export function weapon(c, id) { // origin: the hand, pointing right
   if (id === 'bazooka') { poly(c, [[-26, -16], [46, -16], [58, -24], [58, 12], [46, 4], [-26, 4]], '#3f9b3a', INK, 4); oval(c, 14, -6, 9, 8, '#ffd23c', INK, 3); line(c, [[0, 4], [0, 14]], INK, 6); }
 }
 // o: {x, y (feet), face, walk, air, swing 0..1, skin, hat, weapon, hurt}
-const GUNS = ['blaster', 'bazooka', 'fan', 'laser', 'mega'];
+const GUNS = ['blaster', 'bazooka', 'fan', 'laser', 'mega', 'spray', 'ice', 'bees', 'hole', 'mine'];
 function behind(c, id, t, moving) { // capes and tanks
   if (id === 'hero' || id === 'golden') { const f = Math.sin(t * 9) * 5 * (moving ? 1 : .3), b = moving ? 20 : 4; poly(c, [[-8, -48], [-16 - b, -14 + f], [-28 - b, -20 - f], [-14, -48]], id === 'hero' ? '#f0304e' : PINK, INK, 3.5); }
   if (id === 'astro') box(c, -24, -47, 12, 24, '#b9bfcc', INK, 3.5);
@@ -114,13 +125,17 @@ export function pet(c, id, x, y, face, t, gas) {
   if (id === 'skunk') { poly(c, [[-9, 4], [-26, -4], [-24, -25], [-10, -20], [-13, -6]], '#2b3042', INK, 3); line(c, [[-21, -5], [-19, -19]], '#fff', 5); oval(c, 0, 3, 13, 9, '#2b3042', INK, 3); line(c, [[-9, -2], [6, -3]], '#fff', 4); oval(c, 12, -4, 8, 7, '#2b3042', INK, 3); c.fillStyle = '#fff'; c.fillRect(13, -7, 3, 4); }
   if (id === 'unicorn') { for (const k of [-8, 6]) line(c, [[k, 8], [k + Math.sin(t * 8 + k) * 3, 19]], INK, 5); poly(c, [[-12, -4], [-26, -8], [-28, 9], [-19, 3]], '#ff8fd8', INK, 3); oval(c, 0, 2, 15, 9, '#fff', INK, 3.5); oval(c, 14, -10, 9, 8, '#fff', INK, 3.5); poly(c, [[12, -17], [20, -35], [19, -16]], '#ffd23c', INK, 3); RAINBOW.slice(0, 4).forEach((q, i) => line(c, [[6 - i * 3, -18 + i * 4], [2 - i * 3, -8 + i * 3]], q, 4)); c.fillStyle = INK; c.fillRect(16, -13, 3, 4); }
   if (id === 'minik') { c.translate(0, 24); c.scale(.24, .24); king(c, {x: 0, y: 0, hp: 1, max: 1, face: 1, a: 0, flash: 0}, t); }
+  if (id === 'turtle') { for (const k of [-9, 7]) line(c, [[k, 6], [k, 14]], '#6cc24a', 7); oval(c, 16, 1, 8, 7, '#a9e07e', INK, 3); c.beginPath(); c.arc(0, 6, 17, Math.PI, TAU); c.closePath(); c.fillStyle = '#3f9b3a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke(); line(c, [[-7, 4], [-4, -8], [5, -8], [8, 4]], '#a9e07e', 3); c.fillStyle = INK; c.fillRect(17, -2, 3, 4); }
+  if (id === 'ghost') { c.beginPath(); c.moveTo(-13, 14); c.bezierCurveTo(-17, -26, 17, -26, 13, 14); c.lineTo(6, 8); c.lineTo(0, 14); c.lineTo(-6, 8); c.closePath(); c.fillStyle = '#ffffffe0'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke(); oval(c, -2, -5, 2.5, 4, INK, null); oval(c, 7, -5, 2.5, 4, INK, null); line(c, [[0, 3], [5, 3]], INK, 2.5); }
+  if (id === 'penguin') { oval(c, 0, 0, 14, 17, '#2b3042', INK, 3); oval(c, 3, 3, 9, 12, '#fff', null); poly(c, [[9, -7], [21, -4], [9, -1]], '#ff9a3c', INK, 2.5); oval(c, 6, -9, 2, 3, '#fff', null); line(c, [[-12, -2], [-19, 7 + Math.sin(t * 9) * 4]], '#2b3042', 6); line(c, [[-5, 17], [1, 17]], '#ff9a3c', 5); line(c, [[5, 17], [11, 17]], '#ff9a3c', 5); }
+  if (id === 'phoenix') { const f = Math.sin(t * 11) * 12; poly(c, [[-4, -3], [-20, -20 - f], [-26, -6 - f], [-14, 6]], '#ffd23c', INK, 3); for (let i = 0; i < 3; i++) line(c, [[-10, 4 + i * 2], [-30, 8 + i * 8 + f * .3]], ['#f0304e', '#ff9a3c', '#ffd23c'][i], 5); oval(c, 0, 2, 14, 10, '#f0304e', INK, 3.5); oval(c, 13, -8, 9, 8, '#ff9a3c', INK, 3.5); poly(c, [[20, -9], [29, -5], [20, -3]], '#ffd23c', INK, 2.5); poly(c, [[8, -14], [6, -28], [13, -19], [18, -28], [18, -14]], '#ffd23c', INK, 2.5); c.fillStyle = INK; c.fillRect(14, -11, 3, 4); }
   if (id === 'dragon') { const f = Math.sin(t * 13) * 11; poly(c, [[-3, -4], [-17, -17 - f], [-15, 0]], '#ffd23c', INK, 3); oval(c, 0, 2, 14, 10, '#6cc24a', INK, 3.5); poly(c, [[-12, 2], [-27, 9], [-9, 9]], '#6cc24a', INK, 3); oval(c, 13, -8, 9, 8, '#6cc24a', INK, 3.5); poly(c, [[8, -14], [9, -23], [14, -16]], '#ffd23c', INK, 3); c.fillStyle = INK; c.fillRect(14, -12, 3, 4); }
   c.restore();
 }
 const stink = (c, x, y, t, col = GREEN) => { c.beginPath(); for (let i = 0; i < 7; i++) c.lineTo(x + Math.sin(i * 1.5 + t * 4) * 5, y - i * 6); c.strokeStyle = col; c.lineWidth = 3.5; c.stroke(); };
 
 export function enemy(c, e, t) {
-  c.save(); c.translate(e.x, e.y); if (e.flash > 0) c.translate(Math.sin(t * 70) * 4, 0);
+  c.save(); c.translate(e.x, e.y); if (e.elite) { c.scale(1.3, 1.3); oval(c, 0, -2, 34, 7, '#ffd23c88', null); } if (e.flash > 0) c.translate(Math.sin(t * 70) * 4, 0);
   const w = t * 9 + e.x * .05, wind = e.a === 1;
   c.save(); c.scale(e.face, 1);
   if (e.kind === 'bug') { // Drawing 4: little round bugs with long feelers
@@ -144,8 +159,16 @@ export function enemy(c, e, t) {
   } else if (e.kind === 'fly') { // flying stinker
     const f = Math.sin(t * 34) * 9; for (const k of [-1, 1]) { c.save(); c.translate(-4 + k * 5, -26); c.rotate(k * .5); oval(c, 0, -10, 7, 13 + f * .5, '#ffffffcc', INK, 3); c.restore(); }
     oval(c, 0, -15, 18, 13, '#6b4fa0', INK, 4); line(c, [[-8, -26], [-10, -5]], '#ffd23c', 4); line(c, [[-1, -27], [-2, -3]], '#ffd23c', 4); oval(c, 13, -18, 9, 9, '#f0304e', INK, 3); oval(c, 15, -18, 3, 3, INK, null); stink(c, -22, -10, t);
+  } else if (e.kind === 'frog') { // hops high
+    const up = e.a === 3; for (const k of [-1, 1]) line(c, up ? [[k * 14, -12], [k * 20, 8]] : [[k * 12, -10], [k * 25, -13], [k * 18, 0]], INK, 8); oval(c, 0, -18, 22, wind ? 13 : 16, '#8fd06a', INK, 4); oval(c, 0, -12, 13, 9, '#e2f5d3', null); for (const k of [-1, 1]) { oval(c, k * 10, -34, 8, 8, '#8fd06a', INK, 3.5); oval(c, k * 10 + 2, -34, 3, 4, INK, null); } line(c, [[-10, -17], [0, -13], [12, -17]], INK, 3);
+  } else if (e.kind === 'hedge') { // too prickly to jump on
+    const spin = Math.sin(w) * 2; for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8.6); poly(c, [[Math.cos(a - .2) * 18 - 4, -15 + Math.sin(a - .2) * 15], [Math.cos(a) * 36 - 4, -15 + Math.sin(a) * 33 + spin], [Math.cos(a + .2) * 18 - 4, -15 + Math.sin(a + .2) * 15]], '#ff9a3c', INK, 3); } oval(c, -4, -14, 22, 14, '#8a5a2b', INK, 4); poly(c, [[12, -24], [36, -12], [12, -4]], '#ffc9a8', INK, 3.5); oval(c, 35, -12, 4, 4, INK, null); c.fillStyle = INK; c.fillRect(18, -18, 4, 5); for (const k of [-14, 6]) line(c, [[k, -3], [k + Math.sin(w * 1.4 + k) * 4, 1]], INK, 6);
+  } else if (e.kind === 'boomer') { // walks up and explodes
+    const p = wind ? 1 + Math.sin(t * 40) * .1 : 1; for (const k of [-1, 1]) line(c, [[k * 9, -10], [k * 10 + Math.sin(w * 1.3) * 5 * k, 0]], INK, 7); c.save(); c.translate(0, -28); c.scale(p, p); oval(c, 0, 0, 22, 21, wind ? '#f0304e' : '#2b3042', INK, 4); oval(c, -8, -9, 5, 4, '#ffffff99', null); line(c, [[6, -20], [12, -32], [20, -30]], '#e0a35c', 4); const f = 4 + Math.sin(t * 25) * 3; oval(c, 21, -31, f, f, '#ffd23c', '#ff9a3c', 3); c.fillStyle = '#fff'; c.fillRect(1, -7, 6, 8); c.fillRect(12, -7, 6, 8); c.fillStyle = INK; c.fillRect(4, -4, 3, 4); c.fillRect(15, -4, 3, 4); c.restore();
+  } else if (e.kind === 'cannon') { // plunger cannon
+    const k = wind ? 5 : 0; c.save(); c.translate(-k, 0); poly(c, [[-22, -50], [30, -52], [36, -56], [36, -20], [30, -24], [-22, -22]], '#59627f', INK, 4.5); poly(c, [[36, -46], [46, -54], [46, -22], [36, -30]], '#f0304e', INK, 3.5); line(c, [[-20, -50], [-26, -60]], INK, 4); if (wind) oval(c, -27, -62, 5, 5, '#ffd23c', '#ff9a3c', 3); c.fillStyle = '#fff'; c.fillRect(2, -46, 7, 8); c.fillRect(14, -46, 7, 8); c.fillStyle = INK; c.fillRect(5, -43, 4, 5); c.fillRect(17, -43, 4, 5); c.restore(); oval(c, -8, -11, 13, 12, '#8a5a2b', INK, 4.5); oval(c, 16, -9, 10, 10, '#8a5a2b', INK, 4.5);
   } else if (e.kind === 'mini') { // the King's little brother
-    c.scale(.46, .46); king(c, {x: 0, y: 0, hp: e.hp, max: e.max || 1, face: 1, a: e.a === 1 ? 1 : e.a === 2 ? 4 : 0, flash: 0}, t);
+    c.scale(.46, .46); king(c, {boss: e.boss, x: 0, y: 0, hp: e.hp, max: e.max || 1, face: 1, a: e.a === 1 ? 1 : e.a === 2 ? 4 : 0, flash: 0}, t);
   } else { // Drawing 3: tall blue fart thrower
     for (const k of [-1, 1]) { const m = Math.sin(w * .7) * k * 5; poly(c, [[k * 12 - 10, -48], [k * 12 + 10, -48], [k * 14 + 13 + m, 0], [k * 14 - 13 + m, 0]], '#1478c4', INK, 4); }
     poly(c, [[-27, -94], [27, -98], [25, -44], [-24, -42]], BLUE, INK, 4.5); c.strokeStyle = '#0d62a8'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-20, -84 + i * 11); c.lineTo(19, -87 + i * 11); c.stroke(); }
@@ -154,12 +177,14 @@ export function enemy(c, e, t) {
     if (wind) { line(c, [[25, -88], [18, -138]], INK, 9); oval(c, 17, -148, 12, 12, '#6cc24a', '#256b22', 4); stink(c, 17, -160, t); } else { line(c, [[25, -88], [46, -68]], INK, 9); oval(c, 52, -62, 9, 9, '#6cc24a', '#256b22', 4); }
   }
   c.restore();
+  if (e.a === 6) { const K = {w: 74, h: 80}; c.globalAlpha = .55; poly(c, [[-K.w / 2, 2], [-K.w / 2 + 5, -K.h], [K.w / 2 - 7, -K.h - 6], [K.w / 2, 2]], '#8fe3ff', '#2f8fb8', 4); line(c, [[-20, -62], [-8, -40]], '#fff', 6); c.globalAlpha = 1; }
   if (e.kind === 'pahis') label(c, 'PAHIS', 0, -112, 17, BLUE);
   c.restore();
 }
 
 // Drawings 4 and 5: blocky King with crown, wild hair, bent arms and fart bombs
 export function king(c, b, t) {
+  if (otherKing(c, b.boss?.id, b, t)) return;
   c.save(); c.translate(b.x, b.y); if (b.flash > 0) c.translate(Math.sin(t * 70) * 5, 0);
   const mad = b.hp < b.max / 2, up = b.a === 1, squat = b.a === 2 ? 16 : 0, air = b.a === 3, back = b.a === 5, skin = mad ? '#ff9db0' : '#ffc9f3', fur = '#2f9bea';
   c.scale(b.face * 1.12, 1.12); if (b.a === 4) c.rotate(.12);
@@ -196,10 +221,42 @@ export function door(c, x, y, text, t) { // the way to the next level
   oval(c, 0, -44, 9 + Math.sin(t * 5) * 2, 24, '#fff', null); label(c, text, 0, -122 + Math.sin(t * 4) * 4, 21, PINK); c.restore();
 }
 export function shot(c, q, t) {
-  if (q.look === 'laser') { line(c, [[q.x - Math.sign(q.vx) * 34, q.y], [q.x, q.y]], '#f0304e', 9); line(c, [[q.x - Math.sign(q.vx) * 30, q.y], [q.x, q.y]], '#fff', 3); }
-  else if (q.look === 'rainbow') RAINBOW.forEach((k, i) => { c.beginPath(); const f = q.vx < 0 ? Math.PI : 0; c.arc(q.x - Math.cos(f) * i * 5, q.y, 32 - i * 3, f - 1.1, f + 1.1); c.strokeStyle = k; c.lineWidth = 6; c.stroke(); });
+  const f = Math.sign(q.vx) || 1;
+  if (q.bad && q.look && q.look !== 'bomb') { // what the Kings throw
+    c.save(); c.translate(q.x, q.y); const r = q.r / 14; c.scale(r, r);
+    if (q.look === 'poop') { oval(c, 0, 7, 16, 8, '#8a5a2b', INK, 3.5); oval(c, 0, -2, 11, 7, '#8a5a2b', INK, 3.5); oval(c, 1, -10, 6, 5, '#8a5a2b', INK, 3.5); }
+    if (q.look === 'ice') { c.rotate(Math.atan2(q.vy, q.vx)); poly(c, [[20, 0], [-6, -9], [-14, 0], [-6, 9]], '#c9f1ff', '#2f8fb8', 4); }
+    if (q.look === 'fire') { c.rotate(Math.atan2(q.vy, q.vx)); const w = Math.sin(t * 30) * 4; poly(c, [[14, 0], [2, -12], [-24 - w, -5], [-14, 0], [-26 + w, 6], [2, 12]], '#ff9a3c', '#c2410c', 4); oval(c, 2, 0, 6, 6, '#ffe04a', null); }
+    if (q.look === 'ghost') { oval(c, 0, 0, 14, 14, '#d9b8ff', '#4b3796', 4); oval(c, -4, -2, 3, 5, '#4b3796', null); oval(c, 5, -2, 3, 5, '#4b3796', null); oval(c, 0, 7, 3, 3, '#4b3796', null); }
+    if (q.look === 'missile') { c.rotate(Math.atan2(q.vy, q.vx)); poly(c, [[-14, -9], [6, -9], [20, 0], [6, 9], [-14, 9]], '#dfe4f0', INK, 4); poly(c, [[-14, -14], [-6, -9], [-6, 9], [-14, 14]], '#f0304e', INK, 3); poly(c, [[-15, -5], [-28 + Math.sin(t * 40) * 5, 0], [-15, 5]], '#ff9a3c', null); }
+    if (q.look === 'plunger') { c.scale(f, 1); line(c, [[-20, 0], [4, 0]], '#e0a35c', 6); poly(c, [[2, -5], [12, -13], [18, -13], [18, 13], [12, 13], [2, 5]], '#f0304e', INK, 3.5); }
+    c.restore(); return;
+  }
+  if (q.look === 'laser') { line(c, [[q.x - f * 34, q.y], [q.x, q.y]], '#f0304e', 9); line(c, [[q.x - f * 30, q.y], [q.x, q.y]], '#fff', 3); }
+  else if (q.look === 'rainbow') RAINBOW.forEach((k, i) => { c.beginPath(); const a = q.vx < 0 ? Math.PI : 0; c.arc(q.x - f * i * 5, q.y, 32 - i * 3, a - 1.1, a + 1.1); c.strokeStyle = k; c.lineWidth = 6; c.stroke(); });
+  else if (q.look === 'boom') { c.save(); c.translate(q.x, q.y); c.rotate(t * 22); banana(c, 1.4); c.restore(); }
+  else if (q.look === 'spray') cloud(c, q.x, q.y, 17, '#c5e85a', .8);
+  else if (q.look === 'ice') { c.save(); c.translate(q.x, q.y); c.rotate(t * 6); for (let i = 0; i < 3; i++) { c.rotate(Math.PI / 3); line(c, [[-13, 0], [13, 0]], '#2f8fb8', 7); line(c, [[-12, 0], [12, 0]], '#dff6ff', 3.5); } c.restore(); }
+  else if (q.look === 'mine') mine(c, q.x, q.y, t);
+  else if (q.look === 'bees') { c.save(); c.translate(q.x, q.y); c.scale(f, 1); oval(c, -2, -9, 6, 8 + Math.sin(t * 60) * 3, '#ffffffcc', INK, 2); oval(c, 0, 0, 11, 8, '#ffd23c', INK, 3); line(c, [[-3, -6], [-3, 6]], INK, 3); line(c, [[3, -6], [3, 6]], INK, 3); c.restore(); }
+  else if (q.look === 'hole') { for (let i = 0; i < 4; i++) { const r = 74 - i * 17 + Math.sin(t * 6 + i) * 4; c.beginPath(); c.ellipse(q.x, q.y, r, r * .8, t * (2 + i), 0, TAU * .72); c.strokeStyle = ['#a77bff', '#ff8fd8', '#6a4bd0', '#4db4ff'][i]; c.lineWidth = 7; c.stroke(); } oval(c, q.x, q.y, 20, 20, '#0c0820', INK, 4); }
   else { oval(c, q.x, q.y, q.r, q.r, q.bad ? '#6cc24a' : q.col, q.bad ? '#256b22' : INK, 4); if (q.look === 'mega') label(c, '♛', q.x, q.y + 10, 26, '#ffd23c', INK); }
 }
+const GLOW = {ice: ['#8fe3ff', '#2f8fb8'], fire: ['#ff9a3c', '#c2410c'], ghost: ['#b58cff', '#4b3796'], missile: ['#ff6b81', '#c1121f'], poop: ['#b07a3f', '#5e3a17'], bomb: ['#a9e07e', '#3f9b3a']};
+export function pillar(c, q, t) { // a warning on the ground, then the real thing
+  const [a, b] = GLOW[q.look] || GLOW.bomb;
+  if (q.warn > 0) { c.globalAlpha = .35 + Math.sin(t * 25) * .2; c.fillStyle = a; c.fillRect(q.x - 24, q.y - 420, 48, 420); c.globalAlpha = 1; poly(c, [[q.x - 24, q.y - 3], [q.x + 24, q.y - 3], [q.x + 18, q.y + 5], [q.x - 18, q.y + 5]], '#f0304e', INK, 3); label(c, '!', q.x, q.y - 60, 40, '#f0304e'); return; }
+  if (q.look === 'ice' || q.look === 'poop') { const h = q.look === 'ice' ? 190 : 120; poly(c, [[q.x - 25, q.y - h], [q.x - 8, q.y - h - 14], [q.x + 25, q.y - h], [q.x + 9, q.y - 40], [q.x, q.y], [q.x - 10, q.y - 40]], a, b, 5); line(c, [[q.x - 10, q.y - h + 12], [q.x - 3, q.y - 60]], '#fff', 5); return; }
+  const w = Math.sin(t * 40) * 5; poly(c, [[q.x - 22 + w, q.y], [q.x - 27 - w, q.y - 160], [q.x - 14, q.y - 420], [q.x + 14, q.y - 420], [q.x + 27 + w, q.y - 200], [q.x + 22 - w, q.y]], a, b, 5); c.fillStyle = '#fff'; c.globalAlpha = .75; c.fillRect(q.x - 7, q.y - 420, 14, 420); c.globalAlpha = 1;
+}
+export function beam(c, q, x1, t) {
+  const [a, b] = GLOW[q.look] || GLOW.missile, h = q.warn > 0 ? 3 : 15 + Math.sin(t * 50) * 3;
+  if (q.warn > 0) { c.save(); c.setLineDash([18, 12]); c.lineDashOffset = -t * 90; line(c, [[q.x, q.y], [x1, q.y]], '#f0304e', 5); c.restore(); label(c, q.high ? 'STAY DOWN!' : 'JUMP!', (q.x + x1) / 2, q.y - 26, 30, '#f0304e'); }
+  else { line(c, [[q.x, q.y], [x1, q.y]], b, h * 2 + 8); line(c, [[q.x, q.y], [x1, q.y]], a, h * 2); line(c, [[q.x, q.y], [x1, q.y]], '#fff', h * .8); }
+}
+export function bolt(c, pts, life) { const z = []; pts.forEach((p, i) => { if (i) { const a = pts[i - 1]; for (let k = 1; k < 5; k++) z.push([a[0] + (p[0] - a[0]) * k / 5 + (Math.random() - .5) * 26, a[1] + (p[1] - a[1]) * k / 5 + (Math.random() - .5) * 26]); } z.push(p); }); c.globalAlpha = Math.min(1, life * 5); line(c, z, '#6a4bd0', 11); line(c, z, '#ffe04a', 6); line(c, z, '#fff', 2.5); c.globalAlpha = 1; }
+export function spikes(c, s) { const n = Math.max(2, Math.round(s.w / 18)), w = s.w / n; for (let i = 0; i < n; i++) poly(c, [[s.x + i * w, s.y + 2], [s.x + (i + .5) * w, s.y - 27], [s.x + (i + 1) * w, s.y + 2]], '#dfe4f0', INK, 3.5); }
+export function pad(c, q, t) { const k = Math.max(0, 1 - (t - (q.hit || -9)) * 4), h = 20 + k * 26; for (let i = 0; i < 3; i++) line(c, [[q.x - 16, q.y - h * i / 3], [q.x + 16, q.y - h * (i + .5) / 3], [q.x - 16, q.y - h * (i + 1) / 3]], INK, 4); poly(c, [[q.x - 30, q.y - h - 9], [q.x + 30, q.y - h - 9], [q.x + 26, q.y - h], [q.x - 26, q.y - h]], '#ff8fd8', INK, 4); }
 export function flag(c, x, y, on, t) {
   line(c, [[x, y], [x, y - 84]], INK, 6); const f = Math.sin(t * 5) * 4;
   poly(c, [[x + 2, y - 84], [x + 46, y - 72 + f], [x + 2, y - 54]], on ? '#6cc24a' : '#fff', INK, 4);
@@ -218,12 +275,12 @@ const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const SKY = [[[122, 205, 250], [235, 249, 255]], [[190, 226, 120], [246, 251, 214]], [[226, 150, 226], [255, 236, 250]]];
 export function backdrop(c, w, h, cx, horizon, s, t, L) {
-  const T = L.theme, z = T.sky ? clamp01((cx - L.castle + 200) / 500) : cx < 2500 ? 0 : cx < 2900 ? (cx - 2500) / 400 : cx < 4900 ? 1 : cx < 5400 ? 1 + (cx - 4900) / 500 : 2, i = Math.min(1, Math.floor(z)), k = z - i, from = T.sky || SKY[i], to = T.sky ? SKY[2] : SKY[i + 1];
+  const T = L.theme, E = L.boss.sky, z = T.sky ? clamp01((cx - L.castle + 200) / 500) : cx < 2500 ? 0 : cx < 2900 ? (cx - 2500) / 400 : cx < 4900 ? 1 : cx < 5400 ? 1 + (cx - 4900) / 500 : 2, i = Math.min(1, Math.floor(z)), k = z - i, from = T.sky || SKY[i], to = T.sky ? E : SKY[i + 1], night = T.night && k < .5 || L.boss.night && k >= .5;
   const top = mix(from[0], to[0], k), low = mix(from[1], to[1], k), sky = c.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, `rgb(${top})`); sky.addColorStop(1, `rgb(${low})`); c.fillStyle = sky; c.fillRect(0, 0, w, h);
   const sx = w * .78, sy = Math.max(64, Math.min(h * .2, 170)), r = 38 * Math.min(1.2, s + .2); // Drawing 1: the sun
   c.lineCap = 'round'; oval(c, sx, sy, r, r * .96, '#ffe04a', '#f0a11e', 5);
-  if (T.night) { oval(c, sx + r * .45, sy - r * .15, r * .8, r * .8, `rgb(${top})`, null); for (let q = 0; q < 26; q++) { c.fillStyle = `rgba(255,255,255,${(.5 + Math.sin(t * 2 + q) * .4) * (1 - k)})`; c.fillRect(q * 137 % w, q * 71 % (h * .5), 4, 4); } }
+  if (night) { oval(c, sx + r * .45, sy - r * .15, r * .8, r * .8, `rgb(${top})`, null); for (let q = 0; q < 26; q++) { c.fillStyle = `rgba(255,255,255,${(.5 + Math.sin(t * 2 + q) * .4)})`; c.fillRect(q * 137 % w, q * 71 % (h * .5), 4, 4); } }
   else for (let q = 0; q < 10; q++) { const a = q / 10 * TAU + t * .12; line(c, [[sx + Math.cos(a) * r * 1.4, sy + Math.sin(a) * r * 1.4], [sx + Math.cos(a) * r * 1.85, sy + Math.sin(a) * r * 1.85]], '#f0a11e', 5); }
   for (let q = 0; q < 5; q++) { const x = ((q * 330 + t * 9 - cx * .06 * s) % (w + 300) + w + 300) % (w + 300) - 150; c.save(); c.translate(x, 60 + q * 53 % 190); c.scale(1.7, 1); cloud(c, 0, 0, 24 + q % 3 * 8, '#fff', .75); c.restore(); }
   for (const [par, amp, col, base, f] of [[.12, 70, .16, 120, .006], [.28, 46, .3, 50, .009]]) {
