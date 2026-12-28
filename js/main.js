@@ -538,6 +538,13 @@ function buttFart(loud) {
 }
 $('butt').onclick = () => buttFart(true); buttFart(); setInterval(() => { if (!playing && !document.hidden) buttFart(); }, 2300);
 
+// Installing: Chrome tells us when it is possible. The button does the same as Chrome's own menu.
+let installer; const gone = () => { installer = null; $('bInstall').hidden = true; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('bInstall').hidden = false; });
+addEventListener('appinstalled', gone);
+$('bInstall').onclick = async () => { const i = installer; gone(); if (i) await i.prompt(); };
+if ('serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 resetWorld();
 const invited = () => { const m = /^#w=([A-Za-z0-9]{5})$/.exec(location.hash); if (m && !playing) { history.replaceState(null, '', location.pathname); openFriends(cleanCode(m[1])); } };
 invited(); addEventListener('hashchange', invited);
