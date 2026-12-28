@@ -1,5 +1,5 @@
 // Always ask the internet first so updates show up at once. The saved copy is only for playing offline.
-const CACHE = 'fart-game-2';
+const CACHE = 'fart-game-3';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/art.js', 'js/data.js', 'js/levels.js', 'js/boss.js', 'js/bossart.js', 'js/net.js', 'js/sound.js', 'vendor/qrcode.js', 'vendor/peerjs.min.js',
   'fonts/permanent-marker-latin-400-normal.woff2', 'fonts/patrick-hand-latin-400-normal.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

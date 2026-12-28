@@ -4,12 +4,12 @@ A hand-drawn platform game for phones and computers. Fart to fly, collect Fart C
 
 Play: https://kajoster.github.io/pierupeli/
 
-- **Phone:** touch buttons. **Keyboard:** arrows or WASD to move and jump, F to fart, X to bonk.
+- **Phone:** touch buttons. **Keyboard:** arrows or WASD to move and jump, F to fart, X to bonk, C to use your power.
 - **Friends:** one player makes a world and shares the code or QR code. Up to 10 players fit in one world. The world closes when the player who made it leaves.
 
 ## Changing the game
 
-There is no build step. Prices, damage, outfits, pets, the list of Kings and how fast the game gets harder are in `js/data.js`. Levels are in `js/levels.js`: level 1 follows the original drawings, and later levels are put together from small pieces, always the same way for the same level number. What each King does is in `js/boss.js`. Drawings are in `js/art.js` and `js/bossart.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
+There is no build step. Prices, damage, outfits, pets, the list of Kings and how fast the game gets harder are in `js/data.js`. The game follows the players' weapons: `balance()` in `js/main.js` compares them with what is usual on the level and changes baddie health and coin rewards. Levels are in `js/levels.js`: level 1 follows the original drawings, and later levels are put together from small pieces, always the same way for the same level number. What each King does is in `js/boss.js`. Drawings are in `js/art.js` and `js/bossart.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
 
 To try it on a computer, run `python3 -m http.server` in this folder and open the address it prints.
 
