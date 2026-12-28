@@ -1,6 +1,7 @@
 // Everything that is easy to tune lives here: prices, damage, looks and the level itself.
 export const GAME_URL = 'https://kajoster.github.io/pierupeli/';
 export const MAX_PLAYERS = 10;
+export const NET_VERSION = 2; // raise this when multiplayer messages change, so old and new games don't mix
 
 export const WEAPONS = [
   {id: 'wood', name: 'Wooden Sword', price: 0, dmg: 1, reach: 62, wait: .32, info: 'A classic. Bonk!'},

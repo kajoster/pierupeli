@@ -1,7 +1,7 @@
 import * as D from './data.js';
 import * as A from './art.js';
 import {fart, sfx, sound, unlock, sleep, setTune} from './sound.js';
-import {net, host, join, leave, broadcast, toHost, toPlayer, cleanCode} from './net.js';
+import {net, host, join, leave, broadcast, toHost, toPlayer, toHostFast, toPlayerFast, silence, cleanCode} from './net.js';
 
 const $ = id => document.getElementById(id), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.random() * a.length | 0], byId = (list, id) => list.find(q => q.id === id) || list[0];
@@ -95,11 +95,12 @@ function play(m) {
 }
 const inArena = p => p.y <= D.ARENA.y + 20 && p.x > D.ARENA.x0 - 30 && p.x < D.ARENA.x1 + 30;
 
+const alive = e => e.hp > 0 && !(e.ko > time); // ko: a guest's own knockout, shown before the host confirms it
 function strike(i, d) { // i = -1 is the King
   const o = i < 0 ? king : enemies[i];
-  if (!o || o.hp <= 0) return;
+  if (!o || !alive(o)) return;
   pop(String(d), o.x, o.y - (i < 0 ? 170 : 60)); o.flash = .2; sfx.hit();
-  if (isBoss()) wound(i, d); else toHost({t: 'hit', i, d});
+  if (isBoss()) wound(i, d); else { toHost({t: 'hit', i, d}); if (i >= 0 && d >= o.hp) { o.ko = time + .8; puff(o.x, o.y - 30, 5, '#a9e07e', 14); } }
 }
 function wound(i, d) {
   const o = i < 0 ? king : enemies[i]; if (!o || o.hp <= 0) return;
@@ -185,7 +186,7 @@ function doFart() {
   me.farts--; const size = rand(.2, .75), x = me.x - me.face * 12, y = me.y - 22;
   if (me.ground) { me.dash = .28; me.vx = me.face * 560; } else { me.vy = -650; }
   showFart(x, y, D.GASES[save.gas], size); tell({k: 'fart', x: Math.round(x), y: Math.round(y)});
-  for (const e of enemies) if (e.hp > 0 && Math.hypot(e.x - x, e.y - 25 - y) < 85) strike(e.i, 1);
+  for (const e of enemies) if (alive(e) && Math.hypot(e.x - x, e.y - 25 - y) < 85) strike(e.i, 1);
   if (king.hp > 0 && overlap(x, y + 50, 90, 110, king.x, king.y, 110, 230)) strike(-1, 1);
 }
 function showFart(x, y, col, size = .4) { puff(x, y, 7, col, 17, 95); if (near(x, y, 700)) fart(size); }
@@ -198,7 +199,7 @@ function attack() {
   }
   sfx.swing(); tell({k: 'sw'});
   const x = me.x + me.face * w.reach / 2, y = me.y + 12, W = w.reach + 14, H = 100;
-  for (const e of enemies) { const K = D.KINDS[e.kind]; if (e.hp > 0 && overlap(x, y, W, H, e.x, e.y, K.w, K.h)) strike(e.i, w.dmg); }
+  for (const e of enemies) { const K = D.KINDS[e.kind]; if (alive(e) && overlap(x, y, W, H, e.x, e.y, K.w, K.h)) strike(e.i, w.dmg); }
   if (king.hp > 0 && overlap(x, y, W, H, king.x, king.y, 110, 230)) strike(-1, w.dmg);
   for (const s of shots) if (s.bad && s.kind === 'bomb' && overlap(x, y, W + 20, H + 20, s.x, s.y + s.r, s.r * 2, s.r * 2)) { s.life = 0; puff(s.x, s.y, 5, '#6cc24a'); pop('BONK!', s.x, s.y); }
 }
@@ -208,6 +209,7 @@ function runMe(dt) {
   const go = panel ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   me.inv -= dt; me.wait -= dt; me.swing = Math.max(0, me.swing - dt * 4.5); me.buffer -= dt; me.coyote -= dt; me.dash -= dt;
   if (go) me.face = go;
+  if (go && go * me.vx < 0) me.dash = 0; // turning always wins over a fart dash
   if (me.dash <= 0) { const grip = me.ground ? 14 : 7; me.vx += (go * RUN - me.vx) * Math.min(1, grip * dt); }
   if (me.buffer > 0 && me.coyote > 0) { me.vy = -JUMP; me.buffer = me.coyote = 0; me.ground = null; sfx.jump(); }
   if (keys.hit && me.wait <= 0 && !panel) attack();
@@ -230,7 +232,7 @@ function runMe(dt) {
   me.stride += ((me.ground ? Math.min(1, Math.abs(me.vx) / RUN) : 0) - me.stride) * Math.min(1, dt * 12); me.walk += dt * 13;
 
   for (const e of enemies) {
-    if (e.hp <= 0) continue; const K = D.KINDS[e.kind];
+    if (!alive(e)) continue; const K = D.KINDS[e.kind];
     if (!overlap(me.x, me.y, 24, 66, e.x, e.y, K.w * .8, K.h * .9)) continue;
     if (me.vy > 60 && oy < e.y - K.h * .55 && e.kind !== 'plant') { me.vy = -520; strike(e.i, 1); me.inv = Math.max(me.inv, .25); me.farts = maxFarts(); } else hurt(1, e.x);
   }
@@ -242,7 +244,7 @@ function runMe(dt) {
   }
   for (const c of chests) if (c.ready && c.off <= time && Math.hypot(c.x - me.x, c.y - me.y) < 58) {
     c.off = c.king ? time + 1e9 : time + 180; puff(c.x, c.y - 45, 14, '#58c13f', 11, 200); addCoins(c.n, c.x, c.y - 80);
-    if (c.king) { save.wins++; store(); setTimeout(showWin, 1300); } else toast(`${c.n} Fart Coins!`);
+    if (c.king) { save.wins++; store(); if (net.mode === 'solo') setTimeout(showWin, 1300); else toast('100 Fart Coins and the crown are yours!', 4000); } else toast(`${c.n} Fart Coins!`);
   }
   D.FLAGS.forEach((f, i) => { if (i > me.flag && Math.abs(f.x - me.x) < 34 && Math.abs(f.y - me.y) < 70) { me.flag = i; me.hp = save.hearts; sfx.flag(); toast('Flag reached! Hearts full.', 1500); } });
   runPet(dt); runTime += dt;
@@ -250,7 +252,7 @@ function runMe(dt) {
 function runPet(dt) {
   const q = me.pet; q.x += (me.x - me.face * 42 - q.x) * Math.min(1, dt * 6); q.y += (me.y - 62 - q.y) * Math.min(1, dt * 6); q.t -= dt;
   if (q.t > 0 || panel) return;
-  const foes = enemies.filter(e => e.hp > 0).map(e => ({i: e.i, x: e.x, y: e.y - 25, d: Math.hypot(e.x - q.x, e.y - 25 - q.y)}));
+  const foes = enemies.filter(alive).map(e => ({i: e.i, x: e.x, y: e.y - 25, d: Math.hypot(e.x - q.x, e.y - 25 - q.y)}));
   if (king.hp > 0 && king.awake) foes.push({i: -1, x: king.x, y: king.y - 90, d: Math.hypot(king.x - q.x, king.y - 60 - q.y) - 50});
   foes.sort((a, b) => a.d - b.d); const f = foes[0]; if (!f) return;
   if (save.pet === 'skunk' && f.d < 130) { q.t = 1.6; showFart(q.x, q.y, '#c9b929', .2); tell({k: 'fart', x: Math.round(q.x), y: Math.round(q.y)}); foes.filter(z => z.d < 150).forEach(z => strike(z.i, 2)); }
@@ -268,13 +270,13 @@ function runThings(dt) {
       let bang = s.life <= 0;
       if (terrain.some(p => p.solid && s.x > p.x && s.x < p.x + p.w && s.y > p.y && s.y < p.y + p.h)) bang = true;
       if (s.mine && s.life > 0) {
-        const e = enemies.find(q => { const K = D.KINDS[q.kind]; return q.hp > 0 && overlap(s.x, s.y + s.r, s.r * 2, s.r * 2, q.x, q.y, K.w, K.h); });
+        const e = enemies.find(q => { const K = D.KINDS[q.kind]; return alive(q) && overlap(s.x, s.y + s.r, s.r * 2, s.r * 2, q.x, q.y, K.w, K.h); });
         const k = king.hp > 0 && overlap(s.x, s.y + s.r, s.r * 2, s.r * 2, king.x, king.y, 110, 235);
         if (e || k) { bang = true; if (!s.blast) strike(e ? e.i : -1, s.dmg); }
       }
       if (bang) {
         s.life = 0; puff(s.x, s.y, s.blast ? 16 : 4, s.col, s.blast ? 28 : 10, s.blast ? 210 : 80);
-        if (s.blast) { if (near(s.x, s.y, 600)) sfx.boom(); shake = Math.max(shake, .15); if (s.mine) { for (const q of enemies) if (q.hp > 0 && Math.hypot(q.x - s.x, q.y - 30 - s.y) < s.blast + 20) strike(q.i, s.dmg); if (king.hp > 0 && overlap(s.x, s.y + 60, s.blast * 1.5, 120, king.x, king.y, 110, 235)) strike(-1, s.dmg); } }
+        if (s.blast) { if (near(s.x, s.y, 600)) sfx.boom(); shake = Math.max(shake, .15); if (s.mine) { for (const q of enemies) if (alive(q) && Math.hypot(q.x - s.x, q.y - 30 - s.y) < s.blast + 20) strike(q.i, s.dmg); if (king.hp > 0 && overlap(s.x, s.y + 60, s.blast * 1.5, 120, king.x, king.y, 110, 235)) strike(-1, s.dmg); } }
       }
     }
   }
@@ -288,16 +290,41 @@ function runThings(dt) {
   for (const t of texts) { t.life -= dt; t.y -= 55 * dt; } texts = texts.filter(t => t.life > 0);
   for (const e of enemies) e.flash -= dt; king.flash -= dt;
   for (const p of players.values()) {
-    p.swing = Math.max(0, p.swing - dt * 4.5); p.hurt = Math.max(0, p.hurt - dt); const k = Math.min(1, dt * 14), dx = p.tx - p.x;
-    if (Math.abs(dx) > 400 || Math.abs(p.ty - p.y) > 400) { p.x = p.tx; p.y = p.ty; } else { p.x += dx * k; p.y += (p.ty - p.y) * k; }
-    p.stride += ((p.air ? 0 : Math.min(1, Math.abs(dx) / 12)) - p.stride) * k; p.walk += dt * 13;
+    p.swing = Math.max(0, p.swing - dt * 4.5); p.hurt = Math.max(0, p.hurt - dt); const k = Math.min(1, dt * 14), was = p.x; glide(p, isBoss() ? p.clock : hostClock);
+    p.stride += ((p.air ? 0 : Math.min(1, Math.abs(p.x - was) / dt / RUN)) - p.stride) * k; p.walk += dt * 13;
     p.px += (p.x - p.face * 42 - p.px) * Math.min(1, dt * 6); p.py += (p.y - 62 - p.py) * Math.min(1, dt * 6);
   }
-  if (!isBoss()) { // glide towards the host's latest news
-    const k = Math.min(1, dt * 13);
-    for (const e of enemies) if (e.tx !== undefined) { if (Math.abs(e.tx - e.x) > 200) e.x = e.tx; e.x += (e.tx - e.x) * k; }
-    if (king.tx !== undefined) { king.x += (king.tx - king.x) * k; king.y += (king.ty - king.y) * k; }
+  if (!isBoss()) { for (const e of enemies) glide(e, hostClock); glide(king, hostClock); }
+}
+
+/* ---------- smooth movement for everything that comes over the net ----------
+   Packets arrive unevenly. Each one carries the sender's time, and we show the others a fraction of a second
+   in the past, sliding between known positions. The delay grows only when the connection is shaky.
+   Your own character never waits for the net. */
+const newClock = () => ({off: null, jitter: 10, delay: 100});
+let hostClock = newClock();
+function hear(clock, t) {
+  const d = performance.now() - t;
+  if (clock.off === null || Math.abs(d - clock.off) > 3000) clock.off = d; else clock.off += d < clock.off ? d - clock.off : (d - clock.off) * .01;
+  clock.jitter += (d - clock.off - clock.jitter) * .08;
+  clock.delay += (clamp(65 + clock.jitter * 1.8, 80, 320) - clock.delay) * .06;
+}
+function track(o, t, x, y) {
+  const b = o.buf || (o.buf = []), z = b[b.length - 1];
+  if (z && t <= z.t) return false; // late or doubled packet
+  if (z && (t - z.t > 600 || Math.abs(x - z.x) + Math.abs(y - z.y) > 420)) b.length = 0; // respawned or long gone: jump there
+  b.push({t, x, y}); if (b.length > 14) b.shift(); return true;
+}
+function glide(o, clock) {
+  const b = o.buf; if (!b?.length || clock.off === null) return;
+  const t = performance.now() - clock.off - clock.delay, z = b[b.length - 1]; let i = b.length - 1;
+  if (t >= z.t) { // nothing newer yet: carry on the same way for a moment
+    const a = b[b.length - 2], k = a ? Math.min(t - z.t, 120) / (z.t - a.t) : 0;
+    o.x = z.x + (a ? (z.x - a.x) * k : 0); o.y = z.y + (a ? clamp((z.y - a.y) * k, -40, 40) : 0); return;
   }
+  while (i > 0 && b[i - 1].t > t) i--;
+  if (!i) { o.x = b[0].x; o.y = b[0].y; return; }
+  const a = b[i - 1], c = b[i], k = (t - a.t) / (c.t - a.t); o.x = a.x + (c.x - a.x) * k; o.y = a.y + (c.y - a.y) * k;
 }
 
 /* ---------- multiplayer messages ---------- */
@@ -307,11 +334,11 @@ function tidyProfile(p) {
   return {n: String(p.n || 'Player').replace(/[^\p{L}\p{N} _.!-]/gu, '').slice(0, 12) || 'Player', s: num(p.s, 0, D.SKINS.length - 1) | 0, g: num(p.g, 0, D.GASES.length - 1) | 0,
     h: D.HATS.includes(p.h) ? p.h : 'none', w: byId(D.WEAPONS, p.w).id, p: byId(D.PETS, p.p).id};
 }
-function addPlayer(id, p) { players.set(id, {id, p: tidyProfile(p), x: 40, y: 0, tx: 40, ty: 0, face: 1, air: false, menu: false, hurt: 0, hp: 5, swing: 0, walk: 0, stride: 0, px: 40, py: -60, seen: false, hits: 12}); }
-function setPlayer(p, a) {
-  if (!p || !Array.isArray(a)) return;
-  p.tx = num(a[0], -400, 6600); p.ty = num(a[1], -3000, 900); p.face = a[2] < 0 ? -1 : 1; const f = num(a[3], 0, 7) | 0; p.air = !!(f & 1); if (f & 2) p.hurt = .15; p.menu = !!(f & 4); p.hp = num(a[4], 0, 10);
-  if (!p.seen) { p.x = p.tx; p.y = p.ty; p.seen = true; }
+function addPlayer(id, p) { players.set(id, {id, p: tidyProfile(p), x: 40, y: 0, clock: newClock(), full: 0, face: 1, air: false, menu: false, hurt: 0, hp: 5, swing: 0, walk: 0, stride: 0, px: 40, py: -60, seen: false, hits: 12}); }
+function setPlayer(p, a, t) {
+  if (!p || !Array.isArray(a) || !track(p, t, num(a[0], -400, 6600), num(a[1], -3000, 900))) return;
+  p.face = a[2] < 0 ? -1 : 1; const f = num(a[3], 0, 7) | 0; p.air = !!(f & 1); if (f & 2) p.hurt = .15; p.menu = !!(f & 4); p.hp = num(a[4], 0, 10);
+  if (!p.seen) { p.x = p.buf[0].x; p.y = p.buf[0].y; p.seen = true; }
 }
 const mine = () => [Math.round(me.x), Math.round(me.y), me.face, (me.ground ? 0 : 1) | (me.inv > 0 ? 2 : 0) | (panel ? 4 : 0), me.hp];
 function showFx(id, m) {
@@ -322,36 +349,61 @@ function showFx(id, m) {
 }
 net.on.joined = (id, m) => {
   addPlayer(id, m.p); const me0 = players.get(id).p;
-  toPlayer(id, {t: 'welcome', id, p: [[0, profile()], ...[...players.values()].filter(q => q.id !== id).map(q => [q.id, q.p])], ready: chests.find(c => c.king).ready});
+  toPlayer(id, {t: 'welcome', v: D.NET_VERSION, id, p: [[0, profile()], ...[...players.values()].filter(q => q.id !== id).map(q => [q.id, q.p])], ready: chests.find(c => c.king).ready});
   broadcast({t: 'in', id, p: me0}, id); toast(`${me0.n} joined!`); world();
 };
 net.on.left = id => { const p = players.get(id); players.delete(id); broadcast({t: 'out', id}); if (p) toast(`${p.p.n} left`); world(); };
 net.on.fromPlayer = (id, m) => {
   const p = players.get(id); if (!p) return;
-  if (m.t === 's') setPlayer(p, m.s);
+  if (m.t === 's' && isFinite(m.c)) { hear(p.clock, m.c); setPlayer(p, m.s, m.c); }
   if (m.t === 'hit' && p.hits >= 1) { p.hits--; wound(num(m.i, -1, enemies.length - 1, 0) | 0, Math.round(num(m.d, 1, 7, 1))); }
   if (m.t === 'fx' && ['fart', 'sw', 'shot'].includes(m.k)) { showFx(id, m); broadcast({t: 'fx', k: m.k, x: num(m.x, -400, 6600), y: num(m.y, -3000, 900), vx: num(m.vx, -700, 700), b: m.b ? 1 : 0, id}, id); }
   if (m.t === 'look') { p.p = tidyProfile(m.p); broadcast({t: 'look', id, p: p.p}, id); }
 };
 net.on.fromHost = m => {
   if (m.t === 'w') {
-    for (const a of m.p || []) if (a[0] !== net.id) setPlayer(players.get(a[0]), a.slice(1));
-    (m.e || []).forEach((a, i) => { const e = enemies[i]; if (!e) return; const was = e.hp; e.tx = a[0]; e.hp = a[1]; e.face = a[2]; e.a = a[3]; if (was <= 0 && e.hp > 0) e.x = e.tx; });
-    const b = m.b; if (b) { king.tx = b[0]; king.ty = b[1]; king.hp = b[2]; king.max = b[3]; king.lvl = b[4]; king.face = b[5]; king.a = b[6]; king.awake = !!b[7]; }
-  } else if (m.t === 'in') { addPlayer(m.id, m.p); toast(`${players.get(m.id).p.n} joined!`); world(); }
+    if (!isFinite(m.c)) return; hear(hostClock, m.c);
+    for (const a of m.p || []) if (a[0] !== net.id) setPlayer(players.get(a[0]), a.slice(1), m.c);
+    for (const a of m.e || []) {
+      const e = enemies[a[0]]; if (!e) continue; const back = e.hp <= 0 && a[2] > 0; if (back) { if (m.c <= (e.buf?.at(-1)?.t ?? 0)) continue; e.buf = []; e.ko = 0; }
+      if (track(e, m.c, a[1], e.y0)) { e.hp = a[2]; e.face = a[3]; e.a = a[4]; if (back) e.x = a[1]; }
+    }
+    const b = m.b; if (b && track(king, m.c, b[0], b[1])) { king.hp = b[2]; king.max = b[3]; king.lvl = b[4]; king.face = b[5]; king.a = b[6]; king.awake = !!b[7]; }
+  } else if (m.t === 'in') { players.delete(m.id); addPlayer(m.id, m.p); toast(`${players.get(m.id).p.n} joined!`); world(); }
   else if (m.t === 'out') { players.delete(m.id); world(); }
   else if (m.t === 'look') { const p = players.get(m.id); if (p) p.p = tidyProfile(m.p); }
   else if (m.t === 'fx') showFx(m.id, m);
   else if (['kill', 'bomb', 'gas', 'stink', 'slam', 'bigfart', 'wake', 'kingdead', 'newking'].includes(m.t)) play(m);
 };
-net.on.lost = () => { players.clear(); Object.assign(king, {a: 0, t: 1.5, y: king.y < D.ARENA.y ? D.ARENA.y : king.y, away: 0, back: 25}); for (const e of enemies) Object.assign(e, {a: 0, t: 1, dead: 22}); toast('The world closed. You can keep playing alone.', 4000); world(); };
+net.on.lost = (code, closed) => { // you stay exactly where you are and keep control
+  players.clear(); Object.assign(king, {a: 0, t: 1.5, y: D.ARENA.y, away: 0, back: 25, buf: null}); for (const e of enemies) Object.assign(e, {a: 0, t: 1, dead: 22, buf: null, ko: 0, x: clamp(e.x, e.lo, e.hi)});
+  world(); if (closed) toast('The world closed. You can keep playing alone.', 4000); else { toast('Connection lost. Trying to get back…', 4000); comeBack(code, 5); }
+};
+async function comeBack(code, tries) {
+  await new Promise(r => setTimeout(r, 2500));
+  if (!playing || net.mode !== 'solo' || panel === 'friends') return;
+  try { const m = await join(code, profile()); if (!playing) { leave(); return; } enter(m); toast('You are back in the world!'); }
+  catch { if (tries > 1) comeBack(code, tries - 1); else if (playing && net.mode === 'solo') toast('The world is gone. You can keep playing alone.', 4000); }
+}
+function enter(m) {
+  players.clear(); hostClock = newClock(); king.buf = null; for (const e of enemies) { e.buf = null; e.ko = 0; }
+  for (const [id, p] of m.p) addPlayer(id, p); chests.find(q => q.king).ready ||= !!m.ready; world();
+}
+let waiting = false;
 function sync(dt) {
-  if (net.mode === 'solo' || (netClock += dt) < .066) return;
-  const n = netClock; netClock = 0;
-  if (net.mode === 'guest') { toHost({t: 's', s: mine()}); return; }
-  for (const p of players.values()) p.hits = Math.min(14, p.hits + n * 14);
-  broadcast({t: 'w', p: [[0, ...mine()], ...[...players.values()].filter(p => p.seen).map(p => [p.id, Math.round(p.tx), Math.round(p.ty), p.face, (p.air ? 1 : 0) | (p.hurt > 0 ? 2 : 0) | (p.menu ? 4 : 0), p.hp])],
-    e: enemies.map(e => [Math.round(e.x), e.hp, e.face, e.a]), b: [Math.round(king.x), Math.round(king.y), king.hp, king.max, king.lvl, king.face, king.a, king.awake ? 1 : 0]});
+  if (net.mode === 'solo' || (netClock += dt) < .05) return;
+  const n = netClock, now = Math.round(performance.now()); netClock = 0;
+  if (net.mode === 'guest') {
+    toHostFast({t: 's', c: now, s: mine()});
+    const quiet = silence() > 2500; if (quiet && !waiting) toast('Waiting for the world…', 3000); waiting = quiet; return;
+  }
+  const all = [[0, ...mine()], ...[...players.values()].filter(p => p.seen).map(p => [p.id, Math.round(p.x), Math.round(p.y), p.face, (p.air ? 1 : 0) | (p.hurt > 0 ? 2 : 0) | (p.menu ? 4 : 0), p.hp])];
+  const foe = e => [e.i, Math.round(e.x), e.hp, e.face, e.a], boss = [Math.round(king.x), Math.round(king.y), king.hp, king.max, king.lvl, king.face, king.a, king.awake ? 1 : 0];
+  for (const p of players.values()) { // everyone gets only what is close to them, and the whole world twice a second
+    p.hits = Math.min(14, p.hits + n * 14); const whole = (p.full -= n) <= 0; if (whole) p.full = .5;
+    const m = {t: 'w', c: now, p: all.filter(a => a[0] !== p.id), e: enemies.filter(e => whole || Math.abs(e.x - p.x) < 900).map(foe)};
+    if (whole || p.x > 4400) m.b = boss; toPlayerFast(p.id, m);
+  }
 }
 
 /* ---------- the loop ---------- */
@@ -395,7 +447,7 @@ function draw() {
   D.FLAGS.forEach((f, i) => { if (i && seen(f.x)) A.flag(c, f.x, f.y, me.flag >= i, time); });
   for (const q of chests) if (seen(q.x)) { A.chest(c, q.x, q.y, q.ready && q.off <= time, q.king, time); if (q.king) A.label(c, '100 FART COINS', q.x + 22, q.y - 100, 17, '#c935b5'); }
   if (playing) for (const q of coins) if (q.off <= time && seen(q.x)) A.coin(c, q.x, q.y + Math.sin(time * 3 + q.x) * 3, time);
-  for (const e of enemies) if (e.hp > 0 && seen(e.x)) { A.enemy(c, e, time); const m = D.KINDS[e.kind].hp; if (e.hp < m) for (let i = 0; i < m; i++) A.heart(c, e.x + (i - (m - 1) / 2) * 15, e.y - D.KINDS[e.kind].h - 38, 5, i < e.hp ? 1 : 0); }
+  for (const e of enemies) if (alive(e) && seen(e.x)) { A.enemy(c, e, time); const m = D.KINDS[e.kind].hp; if (e.hp < m) for (let i = 0; i < m; i++) A.heart(c, e.x + (i - (m - 1) / 2) * 15, e.y - D.KINDS[e.kind].h - 38, 5, i < e.hp ? 1 : 0); }
   if (king.hp > 0 && seen(king.x, 200)) { A.king(c, king, time); kingLabel(); }
   for (const p of players.values()) if (p.seen && seen(p.x)) {
     const q = p.p; A.pet(c, q.p, p.px, p.py, p.face, time, D.GASES[q.g]);
@@ -426,7 +478,10 @@ function hud() {
   const h = $('hearts'); h.textContent = '\u2665\uFE0E'.repeat(Math.max(0, me.hp)); const s = document.createElement('s'); s.textContent = '\u2665\uFE0E'.repeat(Math.max(0, save.hearts - me.hp)); h.append(s); h.setAttribute('aria-label', `${me.hp} of ${save.hearts} hearts`);
   $('coinN').textContent = save.coins;
 }
-function world() { $('bWorld').hidden = net.mode === 'solo'; $('bWorld').textContent = `${net.code} ${players.size + 1}/${D.MAX_PLAYERS}`; if (panel === 'world') openWorld(); }
+function badge() { $('bWorld').textContent = `${net.code} ${players.size + 1}/${D.MAX_PLAYERS}${net.ping ? ` · ${net.ping} ms` : ''}`; const p = $('ping'); if (p) p.textContent = pingText(); }
+const pingText = () => net.ping ? `Delay to the host: ${net.ping} ms, ${{direct: 'straight between the devices', relay: 'through a relay server (slower)'}[net.route] || 'finding the route…'}.` : '';
+setInterval(() => { if (net.mode === 'guest') badge(); }, 1000);
+function world() { $('bWorld').hidden = net.mode === 'solo'; badge(); if (panel === 'world') openWorld(); }
 
 /* ---------- controls ---------- */
 function press(k, on) {
@@ -445,17 +500,37 @@ addEventListener('blur', letGo);
 document.addEventListener('visibilitychange', () => { letGo(); sleep(document.hidden); });
 for (const t of ['pointerdown', 'pointerup', 'touchend']) addEventListener(t, unlock, {passive: true});
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') press('hit', true); }); addEventListener('pointerup', e => { if (e.pointerType === 'mouse') press('hit', false); });
-// Thumbs may slide from button to button, so look at where every finger is.
-const pad = $('pad'), pads = [...pad.querySelectorAll('button')];
+// Fingers are followed one by one. Each presses the closest button, so a thumb that lands a bit
+// off, or slides, still works. A thumb that began on an arrow only steers and never farts by accident.
+const pad = $('pad'), pads = [...pad.querySelectorAll('button')], fingers = new Map();
+function closest(t, f) {
+  let best = null, d = f.pad ? 95 : 42;
+  for (const b of pads) {
+    if (f.steer && (b.dataset.k === 'fart' || !b.parentElement.matches('.dpad'))) continue;
+    const r = b.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - t.clientX, 0, t.clientX - r.right), Math.max(r.top - t.clientY, 0, t.clientY - r.bottom));
+    if (q < d) { d = q; best = b; }
+  }
+  return best;
+}
 function touch(e) {
-  e.preventDefault(); const down = new Set();
-  for (const t of e.touches) for (const b of pads) { const r = b.getBoundingClientRect(); if (t.clientX > r.left - 4 && t.clientX < r.right + 4 && t.clientY > r.top - 4 && t.clientY < r.bottom + 4) { down.add(b); break; } }
+  if (pad.hidden) return;
+  if (e.type === 'touchstart') for (const t of e.changedTouches) if (!panel && !t.target.closest?.('#hud button, #shade')) {
+    const f = {pad: false, steer: false}, b = closest(t, f); fingers.set(t.identifier, f);
+    if (b) { f.pad = true; f.steer = b.parentElement.matches('.dpad') && b.dataset.k !== 'fart'; }
+  }
+  const live = new Set([...e.touches].map(t => t.identifier)); for (const id of fingers.keys()) if (!live.has(id)) fingers.delete(id);
+  const down = new Set(); let ours = false;
+  for (const t of e.touches) { const f = fingers.get(t.identifier); if (!f) continue; ours = true; const b = closest(t, f); if (!b) continue; down.add(b);
+    if (f.steer && b.dataset.k === 'up') { if (f.dir) down.add(f.dir); } else if (f.steer) f.dir = b; } // sliding up jumps without stopping the run
+  if (e.cancelable && !panel && (ours || !e.target.closest?.('#hud button, #shade'))) e.preventDefault(); // also stops iPhone zooming
   for (const b of pads) b.classList.toggle('on', down.has(b));
   const on = new Set([...down].map(b => b.dataset.k)); for (const k in keys) press(k, on.has(k));
 }
-for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) pad.addEventListener(t, touch, {passive: false});
+for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(t, touch, {passive: false});
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,a,.code')) e.preventDefault(); });
-document.addEventListener('gesturestart', e => e.preventDefault());
+for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
+// An installed game can stay open for days. Fetch the newest version when someone returns to the start screen.
+const born = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !playing && !panel && Date.now() - born > 6e5 && navigator.onLine) location.reload(); });
 
 /* ---------- panels ---------- */
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -499,8 +574,8 @@ function openFriends(code = '') {
   const err = el('p', {className: 'err'}), box = el('input', {id: 'code', placeholder: 'CODE', maxLength: 5, value: code, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false}); err.setAttribute('role', 'alert'); box.setAttribute('aria-label', 'World code');
   const work = async (b, words, fn, then) => { err.textContent = ''; const t = b.textContent, all = [make, go]; all.forEach(q => q.disabled = true); b.textContent = words; try { await fn(); if (panel !== 'friends') { leave(); world(); return; } then(); } catch (e) { err.textContent = e.message; } all.forEach(q => q.disabled = false); b.textContent = t; };
   const make = el('button', {className: 'big', textContent: 'MAKE A WORLD', onclick() { work(make, 'MAKING…', () => host(), () => { players.clear(); begin(); world(); openWorld(); }); }});
-  const enter = async () => { const m = await join(box.value, profile()); players.clear(); for (const [id, p] of m.p) addPlayer(id, p); welcome = m; }; let welcome;
-  const go = el('button', {className: 'big pink', textContent: 'JOIN', onclick() { work(go, 'JOINING…', enter, () => { begin(); chests.find(q => q.king).ready = !!welcome.ready; world(); close(); toast(`You are in world ${net.code}!`); }); }});
+  let welcome; const knock = async () => { welcome = await join(box.value, profile()); };
+  const go = el('button', {className: 'big pink', textContent: 'JOIN', onclick() { work(go, 'JOINING…', knock, () => { begin(); enter(welcome); close(); toast(`You are in world ${net.code}!`); }); }});
   box.onkeydown = e => { if (e.key === 'Enter') go.click(); };
   open('friends', 'PLAY WITH FRIENDS', el('p', {textContent: `Up to ${D.MAX_PLAYERS} players in the same world. Only people who get your code can join.`}), nameField(), make, el('h3', {textContent: 'Got a code?'}), box, go, err);
 }
@@ -509,7 +584,7 @@ function openWorld() {
   const link = `${D.GAME_URL}#w=${net.code}`, code = qr(link); code.className = 'bigqr';
   const copy = el('button', {textContent: 'COPY LINK', onclick() { navigator.clipboard?.writeText(link).then(() => { copy.textContent = 'COPIED!'; }, () => { copy.textContent = link; }); }});
   open('world', 'YOUR WORLD', el('p', {textContent: 'Friends join with this code or by scanning:'}), el('div', {className: 'code', textContent: net.code}), code, copy,
-    el('p', {textContent: `Players ${players.size + 1}/${D.MAX_PLAYERS}: ${[save.name, ...[...players.values()].map(p => p.p.n)].join(', ')}`}), el('p', {textContent: net.mode === 'host' ? 'You run this world. Keep the game open, or it closes for everyone.' : ''}), el('button', {className: 'big', textContent: 'PLAY', onclick: close}));
+    el('p', {textContent: `Players ${players.size + 1}/${D.MAX_PLAYERS}: ${[save.name, ...[...players.values()].map(p => p.p.n)].join(', ')}`}), el('p', {textContent: net.mode === 'host' ? 'You run this world. Keep the game open, or it closes for everyone.' : ''}), el('p', {id: 'ping', textContent: pingText()}), el('button', {className: 'big', textContent: 'PLAY', onclick: close}));
 }
 function showWin() {
   if (!playing) return; const m = Math.floor(runTime / 60), s = Math.floor(runTime % 60); fart(1);
@@ -519,8 +594,11 @@ function showWin() {
 }
 
 /* ---------- start and stop ---------- */
-function begin() { resetWorld(); toStart(); me.pet.x = 0; me.pet.y = -60; me.kills = 0; runTime = 0; playing = true; $('home').hidden = true; $('hud').hidden = false; $('pad').hidden = !(matchMedia('(any-pointer:coarse)').matches || 'ontouchstart' in window); close(); tune(); }
-function goHome() { leave(); players.clear(); playing = false; close(); toStart(); resetWorld(); world(); $('home').hidden = false; $('hud').hidden = $('pad').hidden = true; tune(); }
+let awake; // a sleeping screen would freeze the world for everyone, so keep it on
+async function stayAwake() { try { if (playing && !document.hidden && (!awake || awake.released)) awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed, fine */ } }
+document.addEventListener('visibilitychange', stayAwake);
+function begin() { resetWorld(); toStart(); me.pet.x = 0; me.pet.y = -60; me.kills = 0; runTime = 0; playing = true; $('home').hidden = true; $('hud').hidden = false; $('pad').hidden = !(matchMedia('(any-pointer:coarse)').matches || 'ontouchstart' in window); close(); tune(); stayAwake(); }
+function goHome() { awake?.release?.().catch(() => {}); awake = null; leave(); players.clear(); playing = false; close(); toStart(); resetWorld(); world(); $('home').hidden = false; $('hud').hidden = $('pad').hidden = true; tune(); }
 const tune = () => setTune(!playing ? '' : king.awake && king.hp > 0 && inArena(me) ? 'boss' : 'walk'); setInterval(tune, 500);
 $('bPlay').onclick = () => { unlock(); begin(); }; $('bFriends').onclick = () => openFriends();
 $('hShop').onclick = $('bShop').onclick = openShop; $('hLook').onclick = $('bLook').onclick = openLook; $('bMenu').onclick = openMenu; $('bWorld').onclick = openWorld;
@@ -548,5 +626,5 @@ if ('serviceWorker' in navigator && window.top === window) navigator.serviceWork
 resetWorld();
 const invited = () => { const m = /^#w=([A-Za-z0-9]{5})$/.exec(location.hash); if (m && !playing) { history.replaceState(null, '', location.pathname); openFriends(cleanCode(m[1])); } };
 invited(); addEventListener('hashchange', invited);
-globalThis.fartGame = {me, save, keys, net, players, press, get king() { return king; }, get enemies() { return enemies; }, get panel() { return panel; }};
+globalThis.fartGame = {get clock() { return hostClock; }, me, save, keys, net, players, press, get king() { return king; }, get enemies() { return enemies; }, get panel() { return panel; }};
 requestAnimationFrame(frame);
