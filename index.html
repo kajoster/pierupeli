@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fart Game</title>
+<meta name="description" content="A silly hand-drawn platform game. Fart to fly, collect Fart Coins, buy weapons and pets, and beat the King. Up to 10 players in one world.">
+<meta name="claude:search" content="Fart Game, also called Pierupeli, is a hand-drawn felt-tip platform game for phones and computers. The player runs, jumps, farts to fly higher, collects green Fart Coins, buys weapons and pets in the shop and fights the final boss King. Side-scroller, platformer, multiplayer with up to 10 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7acdfa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='14' fill='%2358c13f' stroke='%23256b22' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="view" aria-label="Fart Game world"></canvas>
+
+<div id="hud" hidden>
+  <div class="left"><button id="bShop">SHOP</button><button id="bLook">CUSTOMIZE</button></div>
+  <div class="mid"><div id="hearts" role="img"></div><div id="coins"><i class="fc"></i><b id="coinN">0</b></div></div>
+  <div class="right"><button id="bMenu" aria-label="Menu">MENU</button><button id="bWorld" hidden></button></div>
+</div>
+<p id="toast" role="status"></p>
+<div id="pad" hidden>
+  <div class="dpad"><button data-k="up" aria-label="Jump"><svg viewBox="0 0 40 40"><path d="M20 5 35 21H26V34H14V21H5Z"/></svg></button><button data-k="left" aria-label="Left"><svg viewBox="0 0 40 40"><path d="M5 20 21 5V14H35V26H21V35Z"/></svg></button><button data-k="fart" class="fart">FART</button><button data-k="right" aria-label="Right"><svg viewBox="0 0 40 40"><path d="M35 20 19 5V14H5V26H19V35Z"/></svg></button></div>
+  <div class="acts"><button data-k="hit" class="hit">BONK</button><button data-k="up" class="jump">JUMP</button></div>
+</div>
+
+<main id="home">
+  <div class="hero">
+    <h1>Fart Game</h1>
+    <button id="butt" aria-label="Fart"><svg viewBox="0 0 300 270" aria-hidden="true"><g id="gas" stroke-linejoin="round"></g><path d="M52 8C20 70 22 150 78 168 112 176 132 162 150 138 168 160 192 178 224 166 280 142 276 70 250 14Z" fill="#ffc9a8" stroke="#1b8fe0" stroke-width="9" stroke-linejoin="round"/><path d="M151 138Q143 108 150 74" fill="none" stroke="#1b8fe0" stroke-width="8" stroke-linecap="round"/><path d="M60 62Q50 100 68 130M240 62Q250 96 236 128" fill="none" stroke="#f39c7a" stroke-width="7" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="start">
+    <button id="bPlay" class="big">PLAY</button>
+    <button id="bFriends" class="big pink">PLAY WITH FRIENDS</button>
+    <div class="two"><button id="hShop">SHOP</button><button id="hLook">CUSTOMIZE</button></div>
+    <p class="tip">Fart to fly, collect Fart Coins and beat the King!</p>
+    <div class="qr"><div id="homeQr"></div><p><b>Scan to play</b><br><a id="link"></a></p></div>
+  </div>
+</main>
+
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <header><h2 id="pTitle"></h2><button id="pClose">CLOSE</button></header><div id="pBody"></div>
+</section></div>
+
+<noscript>Fart Game needs JavaScript.</noscript>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body></html>

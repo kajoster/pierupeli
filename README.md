@@ -1,1 +1,16 @@
-# pierupeli
+# Fart Game (Pierupeli)
+
+A hand-drawn platform game for phones and computers. Fart to fly, collect Fart Coins, buy weapons and pets, and beat the King.
+
+Play: https://kajoster.github.io/pierupeli/
+
+- **Phone:** touch buttons. **Keyboard:** arrows or WASD to move and jump, F to fart, X to bonk.
+- **Friends:** one player makes a world and shares the code or QR code. Up to 10 players fit in one world. The world closes when the player who made it leaves.
+
+## Changing the game
+
+There is no build step. Prices, damage, looks and the level are in `js/data.js`. Drawings are in `js/art.js`, sounds in `js/sound.js`, multiplayer in `js/net.js` and the game itself in `js/main.js`.
+
+To try it on a computer, run `python3 -m http.server` in this folder and open the address it prints.
+
+Multiplayer connects the players' devices directly to each other (WebRTC), using the free PeerJS service to find each other. Coins and purchases are saved only in the player's own browser.
