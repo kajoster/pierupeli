@@ -2,14 +2,16 @@
 
 A hand-drawn platform game for phones and computers. Fart to fly, collect Fart Coins, buy weapons and pets, and beat a new King in every level. It never ends, it only gets harder.
 
-Play: https://kajoster.github.io/pierupeli/
+Play: https://pierupojat.fi/pierupeli/
 
 - **Phone:** touch buttons. **Keyboard:** arrows or WASD to move and jump, F to fart, X to bonk, C to use your power.
 - **Friends:** one player makes a world and shares the code or QR code. Up to 10 players fit in one world. The world closes when the player who made it leaves.
 
 ## Pierupoikien Pelihalli
 
-`pelihalli/` is a page that links to this game, [Kick Boxing Pixel](https://kajoster.github.io/Kickboxing/), [Pierushakki](https://kajoster.github.io/pierushakki/), [Juhlapeli](https://kajoster.github.io/juhlapeli/) and [Urheilupelit](https://kajoster.github.io/urheilupelit/): https://kajoster.github.io/pierupeli/pelihalli/. The clips on the machines were recorded from the real games. `pelihalli/kickbox-sprites.js` is a copy of `sprites.js` from the Kickboxing repository.
+The arcade page that links to this game and the others has its own repository, [Pelihalli](https://github.com/kajoster/Pelihalli): https://pierupojat.fi/. `pelihalli/` here only redirects the old address, so QR codes shared earlier keep working.
+
+Pelihalli has copies of `js/art.js` and `js/bossart.js` for the characters on its floor.
 
 ## Changing the game
 
