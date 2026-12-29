@@ -79,6 +79,14 @@ aside img{display:block;width:100%;height:auto}aside p{margin:4px 0 0;line-heigh
 .floor canvas{display:block;width:min(100%,600px);height:auto;align-self:start}
 
 @media(max-width:1440px){main{grid-template-columns:repeat(4,minmax(0,300px));grid-template-areas:"fart chess party kick" "qr qr qr qr";gap:26px 28px}aside{justify-self:center;width:200px}}
+/* Peli hallin päällä. Palkki näkyy vain, kun koko ruudun tilasta on poistuttu */
+[hidden]{display:none!important}
+.playing{overflow:hidden;overscroll-behavior:none}
+#game{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--black)}
+#game iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+#game nav{display:none;justify-content:space-between;gap:10px;padding:5px 8px;background:#ffc22e;border-bottom:4px solid var(--ink)}#game.bar nav{display:flex}
+#game button{font:17px/1 var(--marker);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:9px 12px 8px 13px;min-height:44px;padding:4px 14px}
+
 @media(max-width:1180px){main{grid-template-columns:repeat(2,minmax(0,340px));grid-template-areas:"fart kick" "chess party" "qr qr";gap:34px 40px}
   aside{justify-self:center;max-width:220px}}
 @media(max-width:640px){header{padding:18px 12px 18px}main{gap:26px 20px;padding:0 14px}
