@@ -27,3 +27,9 @@ function boys(t) {
 for (const v of document.querySelectorAll('video')) if (calm) { v.autoplay = false; v.pause(); }
 if (calm) boys(2.7);
 else { const loop = ms => { boys(ms / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+
+// --- Asennus sovellukseksi: nappi näkyy vain, kun selain tarjoaa asennusta ---
+let offer = null; const install = $('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; install.hidden = false; });
+addEventListener('appinstalled', () => { install.hidden = true; });
+install.onclick = () => { install.hidden = true; offer?.prompt(); offer = null; };
