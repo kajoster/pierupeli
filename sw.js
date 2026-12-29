@@ -7,7 +7,8 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || !url.href.startsWith(self.registration.scope) || e.request.headers.has('range')) return; // videos ask for pieces, let the browser do that
-  e.respondWith(fetch(e.request.url, {cache: 'no-cache'}).then(r => {
+  // If the page has moved, the browser must get the redirect itself. A followed one would only show an error page.
+  e.respondWith(fetch(e.request.url, {cache: 'no-cache', redirect: e.request.mode === 'navigate' ? 'manual' : 'follow'}).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(url.pathname, copy))); }
     return r;
   }).catch(async () => (await caches.match(url.pathname, {ignoreSearch: true})) || Response.error()));
