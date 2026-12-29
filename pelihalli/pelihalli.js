@@ -7,6 +7,37 @@ const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); r
 const hero = o => ({face: 1, walk: 0, stride: 0, air: false, swing: 0, skin: '#ffd23c', hat: 'none', outfit: 'none', weapon: '', ...o});
 const puffs = (c, x, y, t, n, col, dx, dy, r = 13) => { for (let i = 0; i < n; i++) { const k = (t * 1.3 + i / n) % 1; A.cloud(c, x + dx * k + Math.sin(i * 5) * 7, y + dy * k, r * (.5 + k), col, .9 * (1 - k)); } };
 
+// --- Peli koko ruudulle ---
+// Selain poistuu koko ruudusta, kun sivu vaihtuu. Siksi kosketusnäytöllä peli avataan hallin päälle kehykseen.
+// Pelit ovat samassa osoitteessa (kajoster.github.io), joten tallennukset ovat samat kuin suoraan avattuna.
+let frame = null; const box = $('game'), videos = [...document.querySelectorAll('.cab video')];
+const goFull = () => box.requestFullscreen({navigationUI: 'hide'}).catch(() => box.classList.add('bar'));
+function openGame(url, name) {
+  frame = document.createElement('iframe'); frame.src = url; frame.title = name; frame.allow = 'fullscreen; autoplay; web-share; clipboard-write; screen-wake-lock';
+  frame.onload = () => { // pelin oma Pelihalliin-linkki sulkee pelin eikä avaa toista hallia sen sisään
+    const w = frame?.contentWindow; if (!w) return;
+    if (w.location.pathname === location.pathname) return leave();
+    w.focus(); w.document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && a.origin === location.origin && a.pathname === location.pathname) { e.preventDefault(); leave(); } }, true);
+  };
+  box.classList.remove('bar'); box.append(frame); box.hidden = false; document.documentElement.classList.add('playing'); videos.forEach(v => v.pause());
+  history.pushState({game: true}, ''); goFull();
+}
+function shut() {
+  if (!frame) return;
+  frame.remove(); frame = null; box.hidden = true; document.documentElement.classList.remove('playing');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!calm) videos.forEach(v => v.play().catch(() => {}));
+}
+const leave = () => { shut(); if (history.state?.game) history.back(); };
+if (history.state?.game) history.replaceState(null, '');
+addEventListener('popstate', shut); // puhelimen takaisin-nappi
+document.addEventListener('fullscreenchange', () => box.classList.toggle('bar', !document.fullscreenElement));
+$('leave').onclick = leave; $('full').onclick = () => { goFull(); frame?.contentWindow.focus(); };
+for (const a of document.querySelectorAll('.cab')) a.addEventListener('click', e => {
+  if (!document.fullscreenEnabled || !matchMedia('(pointer: coarse)').matches || a.origin !== location.origin || e.ctrlKey || e.metaKey || e.shiftKey) return; // tavallinen linkki
+  e.preventDefault(); openGame(a.href, a.querySelector('.top').getAttribute('aria-label') || a.querySelector('.top').textContent);
+});
+
 // --- Lattialla: nyrkkeilijä lähestyy, pieru puhaltaa sen takaisin ---
 const bc = $('boys').getContext('2d'), small = document.createElement('canvas'); small.width = 90; small.height = 72;
 const sc = small.getContext('2d');
@@ -26,7 +57,7 @@ function boys(t) {
 
 for (const v of document.querySelectorAll('video')) if (calm) { v.autoplay = false; v.pause(); }
 if (calm) boys(2.7);
-else { const loop = ms => { boys(ms / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+else { const loop = ms => { if (!frame) boys(ms / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
 // --- Asennus sovellukseksi: nappi näkyy vain, kun selain tarjoaa asennusta ---
 let offer = null; const install = $('install');
