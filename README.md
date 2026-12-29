@@ -9,7 +9,7 @@ Play: https://kajoster.github.io/pierupeli/
 
 ## Pierupoikien Pelihalli
 
-`pelihalli/` is a page that links to this game and to [Kick Boxing Pixel](https://kajoster.github.io/Kickboxing/): https://kajoster.github.io/pierupeli/pelihalli/. The clips on the machines were recorded from the real games. `pelihalli/kickbox-sprites.js` is a copy of `sprites.js` from the Kickboxing repository.
+`pelihalli/` is a page that links to this game, [Kick Boxing Pixel](https://kajoster.github.io/Kickboxing/) and [Pierushakki](https://kajoster.github.io/pierushakki/): https://kajoster.github.io/pierupeli/pelihalli/. The clips on the machines were recorded from the real games. `pelihalli/kickbox-sprites.js` is a copy of `sprites.js` from the Kickboxing repository.
 
 ## Changing the game
 
