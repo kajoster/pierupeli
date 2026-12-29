@@ -10,8 +10,8 @@ h1{margin:0;font-weight:400;line-height:1;display:inline-grid;justify-items:cent
 .marker{font:clamp(38px,8.4vw,72px)/1 var(--marker);color:#c935b5;-webkit-text-stroke:10px #fff;paint-order:stroke fill;transform:rotate(-3deg)}
 .pixel{font:clamp(25px,5.4vw,46px)/1 var(--pixel);color:#fcfcfc;background:#0058f8;padding:.42em .4em .32em .5em;box-shadow:0 0 0 5px var(--black),0 11px 0 5px #0000a8}
 
-main{display:grid;grid-template-columns:minmax(0,340px) 220px minmax(0,340px);grid-template-areas:"fart qr kick";justify-content:center;align-items:end;gap:0 34px;padding:0 22px;position:relative;z-index:1}
-.fart{grid-area:fart}.kick{grid-area:kick}aside{grid-area:qr;align-self:center}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,320px)) 190px;grid-template-areas:"fart chess kick qr";justify-content:center;align-items:end;gap:0 32px;padding:0 22px;position:relative;z-index:1}
+.fart{grid-area:fart}.kick{grid-area:kick}.chess{grid-area:chess}aside{grid-area:qr;align-self:center}
 
 .cab{display:grid;color:inherit;text-decoration:none;text-align:center;transition:transform .15s;-webkit-tap-highlight-color:transparent}
 .cab:hover{transform:translateY(-6px)}.cab:active{transform:translateY(2px)}
@@ -44,6 +44,17 @@ main{display:grid;grid-template-columns:minmax(0,340px) 220px minmax(0,340px);gr
 .kick .dots{background:#00a800;box-shadow:0 0 0 4px var(--black),30px -5px 0 0 #0088fc,30px -5px 0 4px var(--black)}
 .kick .front{color:#fcfcfc;font-size:12px;line-height:1.75;padding:18px 18px 28px;border-bottom-width:5px;background:#e40028;box-shadow:inset 7px 0 0 #fc4860,inset -7px 0 0 #a00018}
 
+/* Shakkikone: puoliksi tussia, puoliksi pikseliä */
+.chess>*{border:5px solid var(--ink)}
+.chess .top{display:flex!important;justify-content:center;align-items:center;gap:8px;background:linear-gradient(90deg,#6cc24a 47%,#080818 47% 48.5%,#0058f8 48.5%);margin:0 -9px;padding:12px 6px 10px;border-radius:20px 0 0 8px;z-index:1}
+.chess .top b,.chess .top i{flex:1;font:normal clamp(26px,7vw,34px)/1.1 var(--marker);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.chess .top i{font:normal clamp(14px,4vw,19px)/1 var(--pixel);color:#58f858;-webkit-text-stroke:0;text-shadow:2px 2px 0 #003c00}
+.chess .bezel{background:#2f7d2b;padding:15px 17px;border-width:0 5px}.chess .bezel video{border:4px solid var(--ink)}
+.chess .deck{background:#fff6d8;padding:12px 8px;margin:0 -11px;border-radius:9px 0 0 8px;z-index:1}
+.chess .go{font:26px/1 var(--marker);background:#ffd23c;border:4px solid var(--ink);border-radius:14px 3px 3px 19px;padding:12px 24px 11px}
+.chess .stick{background:var(--ink);border-radius:4px}.chess .stick::before{background:#6cc24a;border:4px solid var(--ink);border-radius:50%}
+.chess .dots{background:#e40028;box-shadow:0 0 0 4px var(--ink),26px -5px 0 0 #0088fc,26px -5px 0 4px var(--ink)}
+.chess .front{border-top:0;color:#fff;font-size:21px;padding:16px 20px 46px;background:conic-gradient(#fff6d8 25%,var(--ink) 0 50%,#fff6d8 0 75%,var(--ink) 0) 0 100%/32px 32px repeat-x,#2f7d2b}
+
 aside{background:#fff;border:4px solid var(--ink);border-radius:9px 13px 8px 12px;padding:10px 10px 12px;text-align:center;transform:rotate(-1.5deg);box-shadow:5px 6px 0 #20306b33}
 aside img{display:block;width:100%;height:auto}aside p{margin:4px 0 0;line-height:1.2}aside b{display:block;font:20px/1.15 var(--marker);color:#c935b5;margin-bottom:3px}
 
@@ -51,12 +62,14 @@ aside img{display:block;width:100%;height:auto}aside p{margin:4px 0 0;line-heigh
 .floor{flex:1;margin-top:-34px;padding-top:34px;border-top:6px solid var(--ink);background:conic-gradient(#1b8fe0 25%,#e9f6ff 0 50%,#1b8fe0 0 75%,#e9f6ff 0) 50% 0/112px 64px;display:flex;justify-content:center}
 .floor canvas{display:block;width:min(100%,600px);height:auto;align-self:start}
 
-@media(max-width:960px){main{grid-template-columns:repeat(2,minmax(0,340px));grid-template-areas:"fart kick" "qr qr";gap:30px 40px}
-  aside{justify-self:center;display:grid;grid-template-columns:minmax(0,150px) minmax(0,170px);align-items:center;gap:12px;text-align:left}}
+@media(max-width:1180px){main{grid-template-columns:repeat(2,minmax(0,340px));grid-template-areas:"fart kick" "chess qr";gap:34px 40px}
+  aside{justify-self:center;max-width:220px}}
 @media(max-width:640px){header{padding:18px 12px 18px}main{gap:26px 20px;padding:0 14px}
   .cab .top,.cab .deck{margin-left:-6px;margin-right:-6px}.cab .bezel{padding:7px}.cab>*{border-left-width:4px!important;border-right-width:4px!important}
   .fart .top{font-size:clamp(22px,6.8vw,34px)}.kick .top{font-size:clamp(11px,3.4vw,18px);padding:16px 0 13px}
   .deck{grid-template-columns:auto auto;justify-content:center;gap:14px}.dots{display:none!important}
   .fart .go{font-size:21px;padding:11px 14px 10px}.kick .deck{gap:20px}.kick .go{font-size:12px;padding:15px 9px 13px}
-  .fart .front{font-size:18px;line-height:1.2;padding:12px 8px 18px}.kick .front{font-size:10px;line-height:1.7;padding:14px 10px 18px}}
+  .fart .front{font-size:18px;line-height:1.2;padding:12px 8px 18px}.kick .front{font-size:10px;line-height:1.7;padding:14px 10px 18px}
+  .chess .top{gap:4px;padding:12px 2px 10px}.chess .top b{font-size:clamp(17px,5.4vw,30px);-webkit-text-stroke-width:5px}.chess .top i{font-size:clamp(9px,2.8vw,16px)}.chess .go{font-size:21px;padding:11px 14px 10px}.chess .front{font-size:18px;line-height:1.2;padding:12px 8px 40px}
+  aside b{font-size:18px}aside p{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.cab{transition:none}}
