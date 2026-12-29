@@ -102,6 +102,7 @@ export const sfx = {
   quack() { for (const at of [0, .12]) { tone(520, 300, .09, 'square', .12, at); tone(760, 420, .08, 'sawtooth', .06, at); } },
   meow(bite) { if (bite) { hiss(.18, 2400, .5); tone(330, 150, .16, 'sawtooth', .16); } else { tone(620, 980, .11, 'triangle', .22); tone(980, 520, .2, 'triangle', .22, .11); hiss(.07, 4200, .3); } },
   glitter() { for (let i = 0; i < 4; i++) { const f = 1500 + Math.random() * 1500; tone(f, f * 1.02, .12, 'triangle', .07, i * .035); } },
+  woof() { tone(300, 140, .09, 'sawtooth', .16); hiss(.06, 900, .3); },
   laugh() { [0, .16, .32, .5].forEach((at, i) => tone(430 - i * 35, 250 - i * 20, .12, 'sawtooth', .16, at)); },
   horn() { tone(233, 230, .8, 'sawtooth', .16); tone(294, 290, .8, 'square', .1); },
   freeze() { [1900, 1500, 2300, 1200].forEach((f, i) => tone(f, f * .9, .22, 'triangle', .12, i * .05)); },

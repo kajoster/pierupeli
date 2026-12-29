@@ -1,7 +1,7 @@
 // Everything that is easy to tune lives here: prices, damage, looks and the level itself.
 export const GAME_URL = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://kajoster.github.io/pierupeli/';
 export const MAX_PLAYERS = 10;
-export const NET_VERSION = 5; // raise this when multiplayer messages change, so old and new games don't mix
+export const NET_VERSION = 6; // raise this when multiplayer messages change, so old and new games don't mix
 
 // The more it costs, the better it is. dmg = harm per hit, wait = seconds between hits.
 // level = the shop sells it only after you have reached that level. round = hits on both sides.
@@ -10,8 +10,12 @@ export const NET_VERSION = 5; // raise this when multiplayer messages change, so
 export const WEAPONS = [
   {id: 'wood', name: 'Wooden Sword', price: 0, dps: 3, dmg: 1, reach: 62, wait: .32, info: 'A classic. Bonk!'},
   {id: 'plunger', name: 'Royal Plunger', price: 30, dps: 5.3, dmg: 2, reach: 78, wait: .36, info: 'Long reach, goes PLOP'},
+  {id: 'yoyo', name: "Juuli's Yo-Yo", price: 45, dps: 7, dmg: 2, shot: 540, back: true, turn: .24, pierce: true, life: 1.6, wait: .55, info: 'Hits on the way out AND on the way back'},
   {id: 'brush', name: 'Toilet Brush', price: 60, dps: 8, dmg: 3, reach: 76, wait: .36, info: 'Scrubs baddies away'},
-  {id: 'blaster', name: 'Stink Blaster', price: 100, dps: 8.7, dmg: 3, shot: 620, wait: .34, info: 'Shoots stink balls'},
+  {id: 'gloves', name: "Edvin's Boxing Gloves", price: 80, dps: 9, dmg: 2, reach: 58, wait: .22, fx: 'push', info: 'Super quick punches, push baddies away'},
+  {id: 'blaster', name: 'Stink Blaster', price: 100, dps: 10, dmg: 3, shot: 620, wait: .3, info: 'Shoots stink balls'},
+  {id: 'hockey', name: "Lenni's Hockey Stick", price: 130, dps: 14, dmg: 3, reach: 76, wait: .36, shot: 520, sdmg: 2, slide: true, pierce: true, life: .9, info: 'Hits AND shoots a puck along the ground'},
+  {id: 'sisu', name: 'Sisublaster', price: 155, dps: 15, dmg: 2, shot: 330, poop: 3, wait: .8, info: 'Shoots stinky POOPS that stay on the ground and hurt for 3 seconds'},
   {id: 'gold', name: 'Golden Sword', price: 180, dps: 16, dmg: 5, reach: 84, wait: .3, info: 'Fast, shiny and strong'},
   {id: 'boom', name: 'Boomerang Banana', price: 220, dps: 17, dmg: 5, shot: 560, back: true, pierce: true, life: 2.4, wait: .55, info: 'Flies out, comes back and hits twice'},
   {id: 'fan', name: 'Triple Tooter', price: 260, dps: 21, dmg: 3, shot: 600, n: 3, wait: .42, info: '3 stink balls at once'},
@@ -34,11 +38,14 @@ export const WEAPONS = [
   {id: 'galaxy', name: 'Galaxy Sword', price: 9000, dps: 372, level: 17, dmg: 70, reach: 135, wait: .32, round: true, shot: 480, sdmg: 18, n: 3, seek: true, life: 1.8, info: 'Hits both sides and shoots HOMING stars'},
   {id: 'ruusa', name: 'Ruusa', price: 12000, dps: 480, dmg: 95, reach: 130, wait: .3, round: true, fx: 'push', shot: 560, sdmg: 12, n: 5, pierce: true, life: .75, info: 'THE BEST: whirls around, sends baddies flying and shoots GLITTER'}
 ];
-// speed and jump multiply, farts = extra air farts, armor = part of hits that do nothing, coins = extra coins per baddie
+// speed and jump multiply, dry = small stink clouds do nothing, farts = extra air farts, armor = part of hits that do nothing, coins = extra coins per baddie
 export const OUTFITS = [
   {id: 'none', name: 'Plain', price: 0, info: 'Just you'},
+  {id: 'card', name: "Edvin's Box Armor", price: 50, armor: .15, info: 'Cardboard! Stops 15% of hits'},
   {id: 'pirate', name: 'Pirate', price: 90, coins: 1, info: '+1 coin from every baddie'},
+  {id: 'rain', name: "Juuli's Raincoat", price: 130, dry: true, info: 'Small stink clouds cannot hurt you'},
   {id: 'ninja', name: 'Ninja', price: 180, speed: 1.2, info: 'Runs 20% faster'},
+  {id: 'goalie', name: "Lenni's Goalie Armor", price: 260, armor: .3, info: 'Stops 30% of hits'},
   {id: 'hero', name: 'Superhero', price: 320, jump: 1.13, speed: 1.08, info: 'Jumps higher, runs faster'},
   {id: 'astro', name: 'Astronaut', price: 480, farts: 2, jump: 1.08, info: '2 extra air farts, higher jumps'},
   {id: 'knight', name: 'Knight', price: 750, armor: .5, info: 'Armor stops half of all hits'},
@@ -47,7 +54,9 @@ export const OUTFITS = [
 export const PETS = [
   {id: 'none', name: 'No pet', price: 0, info: 'Just you'},
   {id: 'bug', name: 'Coin Bug', price: 40, info: 'Pulls coins to you'},
+  {id: 'hamster', name: "Juuli's Hamster", price: 55, info: 'Digs up a coin every now and then when you run'},
   {id: 'cloud', name: 'Tiny Toot', price: 70, info: '2 extra farts in the air'},
+  {id: 'puppy', name: "Edvin's Puppy", price: 95, dps: 2, info: 'Runs at baddies and nips them'},
   {id: 'skunk', name: 'Stinky Skunk', price: 120, dps: 1, info: 'Stinks at close baddies'},
   {id: 'turtle', name: 'Shield Turtle', price: 200, info: 'Blocks 1 hit every 12 seconds'},
   {id: 'dragon', name: 'Fart Dragon', price: 220, dps: 3, info: 'Spits green fire'},

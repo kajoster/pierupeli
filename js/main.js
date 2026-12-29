@@ -264,9 +264,10 @@ function doFart() {
 function showFart(x, y, col, size = .4) { puff(x, y, 7, col, 17, 95); if (near(x, y, 700)) fart(size); }
 function fire(w, x, y, face, col, mine, by) { // the same bullets for me and for the players I see
   if (w.id === 'tornado') { shots.push({x, y, vx: face * 250, vy: 0, g: 0, r: 46, dmg: w.dmg, blast: 0, pierce: true, fx: 'push', again: .4, look: 'tornado', hit: new Set(), life: 2.6, mine, col}); return; }
+  if (w.poop) { shots.push({x, y, vx: face * w.shot, vy: -170, g: 1100, r: 15, dmg: w.dmg, blast: 0, pierce: true, trap: true, stay: w.poop, again: .5, look: 'sisu', hit: new Set(), life: 4, mine, by, col: '#b07a3f'}); return; }
   if (w.mine && mine) { const old = shots.filter(s => s.mine && s.look === 'mine'); if (old.length > 5) old[0].life = 0; }
-  for (let i = 0; i < (w.n || 1); i++) shots.push({x, y, vx: face * w.shot, vy: w.bounce ? -200 - i * 160 : w.mine ? -260 : w.blast ? -90 : (i - ((w.n || 1) - 1) / 2) * 130, g: w.mine || w.bounce ? 1100 : w.blast ? 330 : 0, r: w.id === 'duck' ? 18 : w.id === 'breath' ? 20 : w.id === 'galaxy' || w.id === 'ruusa' ? 14 : ['ice', 'mine', 'boom'].includes(w.id) ? 15 : w.id === 'spray' ? 17 : w.id === 'hole' ? 22 : w.id === 'mega' ? 27 : w.id === 'rainbow' ? 26 : w.blast ? 17 : 9, dmg: w.sdmg || w.dmg, blast: w.blast || 0,
-    pierce: w.pierce || w.hole, fx: w.fx, seek: w.seek, bounce: w.bounce, split: w.split, back: w.back, hole: w.hole, trap: w.mine, age: 0, by, look: w.id, hit: new Set(), life: w.life || 1.3, mine, col});
+  for (let i = 0; i < (w.n || 1); i++) shots.push({x, y, vx: face * w.shot, vy: w.slide ? 0 : w.bounce ? -200 - i * 160 : w.mine ? -260 : w.blast ? -90 : (i - ((w.n || 1) - 1) / 2) * 130, g: w.mine || w.bounce || w.slide ? 1100 : w.blast ? 330 : 0, r: w.id === 'duck' ? 18 : w.id === 'breath' ? 20 : w.id === 'galaxy' || w.id === 'ruusa' ? 14 : ['ice', 'mine', 'boom'].includes(w.id) ? 15 : w.id === 'spray' ? 17 : w.id === 'hole' ? 22 : w.id === 'mega' ? 27 : w.id === 'rainbow' ? 26 : w.blast ? 17 : 9, dmg: w.sdmg || w.dmg, blast: w.blast || 0,
+    pierce: w.pierce || w.hole, fx: w.fx, seek: w.seek, bounce: w.bounce || w.slide, slide: w.slide, turn: w.turn, split: w.split, back: w.back, hole: w.hole, trap: w.mine, age: 0, by, look: w.id, hit: new Set(), life: w.life || 1.3, mine, col});
 }
 function attack() {
   const w = byId(D.WEAPONS, save.weapon); me.wait = w.wait; me.swing = 1;
@@ -382,6 +383,10 @@ const grown = d => Math.round(d * (1 + .15 * (lv.n - 1))); // pets grow stronger
 function runPet(dt) {
   const q = me.pet, to = q.goal?.life > 0 ? q.goal : {x: me.x - me.face * 42, y: me.y - 62}, k = Math.min(1, dt * (to.life ? 16 : 6));
   q.x += (to.x - q.x) * k; q.y += (to.y - q.y) * k; q.t -= dt; if (q.goal) q.goal.life -= dt;
+  if (save.pet === 'hamster' && !panel && me.ground) { // only when you really go somewhere new
+    const far = Math.max(q.far ?? me.x, me.x); q.dug = (q.dug || 0) + Math.min(20, far - (q.far ?? me.x)); q.far = far; if (q.lv !== lv.n) { q.lv = lv.n; q.far = me.x; }
+    if (q.dug > 420) { q.dug = 0; addCoins(1 + Math.floor(lv.n / 3), q.x, q.y - 20); }
+  }
   if (q.t > 0 || panel) return;
   if (save.pet === 'unicorn') { q.t = 10; if (me.hp < save.hearts) { me.hp++; pop('+1 heart', me.x, me.y - 90, '#f0304e'); sfx.flag(); } return; }
   if (save.pet === 'fiinu' && time > (q.purr || 0)) { q.purr = time + 9; if (me.hp < save.hearts) { me.hp++; pop('PURR +1', me.x, me.y - 90, '#f0304e'); sfx.flag(); } }
@@ -391,6 +396,7 @@ function runPet(dt) {
     pop(bite ? 'CHOMP!' : 'SCRATCH!', f.x, f.y - 50, '#a8431f'); claws.push({x: f.x, y: f.y, bite, life: .3}); sfx.meow(bite);
   }
   if (save.pet === 'edwin' && f.d < 260) { q.t = .9; q.goal = {x: f.x - Math.sign(f.x - q.x) * 30, y: f.y, life: .35}; strike(f.i, grown(26), 'push'); pop('POW!', f.x, f.y - 50, '#2f8a2f'); shake = Math.max(shake, .12); sfx.hit(); }
+  if (save.pet === 'puppy' && f.d < 240) { q.t = 1.5; q.goal = {x: f.x, y: f.y, life: .35}; strike(f.i, grown(3)); pop('NIP!', f.x, f.y - 50, '#8a5a2b'); sfx.woof(); }
   if (save.pet === 'penguin' && f.d < 260) { q.t = 3.5; puff(q.x, q.y, 14, '#c9f1ff', 16, 260); sfx.swing(); foes.filter(z => z.d < 280).slice(0, 6).forEach(z => strike(z.i, grown(6), 'ice')); }
   if (save.pet === 'skunk' && f.d < 130) { q.t = 1.6; showFart(q.x, q.y, '#c9b929', .2); tell({k: 'fart', x: Math.round(q.x), y: Math.round(q.y)}); foes.filter(z => z.d < 150).forEach(z => strike(z.i, grown(2))); }
   if (save.pet === 'minik' && f.d < 430) { q.t = 1.5; const T = clamp(f.d / 480, .3, .9); shots.push({x: q.x, y: q.y - 10, vx: (f.x - q.x) / T, vy: (f.y - q.y + 10) / T - 450 * T, g: 900, r: 13, dmg: grown(12), blast: 85, life: 1.6, mine: true, hit: new Set(), col: '#c935b5'}); fart(.3, .5); }
@@ -415,7 +421,7 @@ function steer(s, dt) { // homing bullets, boomerangs and black holes
     const p = s.who === net.id ? me : players.get(s.who); if (!p) return; const v = Math.min(300, 190 + lv.n * 6), a = Math.atan2(p.y - 35 - s.y, p.x - s.x), k = Math.min(1, dt * 1.7);
     s.vx += (Math.cos(a) * v - s.vx) * k; s.vy += (Math.sin(a) * v - s.vy) * k;
   } else if (s.back) {
-    if (s.age > .5 && !s.home) { s.home = true; s.hit.clear(); }
+    if (s.age > (s.turn || .5) && !s.home) { s.home = true; s.hit.clear(); }
     if (s.home) { const p = s.by === undefined ? me : players.get(s.by); if (!p) { s.life = 0; return; } const d = Math.hypot(p.x - s.x, p.y - 40 - s.y); if (d < 32) { s.life = 0; return; } s.vx = (p.x - s.x) / d * 620; s.vy = (p.y - 40 - s.y) / d * 620; }
   } else if (s.hole) {
     if (s.age > .55) { s.vx = 0; s.vy = 0; } s.tick = (s.tick || 0) + dt;
@@ -432,13 +438,14 @@ function runThings(dt) {
       if (s.kind === 'bomb' && s.vy > 0) for (const p of terrain) if (!p.off && s.x > p.x && s.x < p.x + p.w && oy + s.r <= p.y + 8 && s.y + s.r >= p.y) { s.life = 0; gases.push({x: s.x, y: p.y - 16, r: s.r * 2.6, life: 1, max: 1}); if (near(s.x, p.y, 500)) fart(.25, .6); break; }
     } else {
       let bang = s.life <= 0; if (s.again && (s.tick = (s.tick || 0) + dt) > s.again) { s.tick = 0; s.hit.clear(); }
-      if (s.bounce && s.vy > 0) for (const p of terrain) if (!p.off && s.x > p.x && s.x < p.x + p.w && oy + 14 <= p.y + 8 && s.y + 14 >= p.y) { s.y = p.y - 14; s.vy = -430; s.hit.clear(); break; }
-      if (s.trap) { if (s.vy > 0 && !s.set) for (const p of terrain) if (s.x > p.x && s.x < p.x + p.w && oy + 12 <= p.y + 8 && s.y + 12 >= p.y) { s.y = p.y - 12; s.vx = s.vy = s.g = 0; s.set = true; break; } }
+      if (s.bounce && s.vy > 0) for (const p of terrain) if (!p.off && s.x > p.x && s.x < p.x + p.w && oy + 14 <= p.y + 8 && s.y + 14 >= p.y) { s.y = p.y - 14; if (s.slide) s.vy = 0; else { s.vy = -430; s.hit.clear(); } break; }
+      if (s.trap) { if (s.vy > 0 && !s.set) for (const p of terrain) if (s.x > p.x && s.x < p.x + p.w && oy + 12 <= p.y + 8 && s.y + 12 >= p.y) { s.y = p.y - 12; s.vx = s.vy = s.g = 0; s.set = true; if (s.stay) { s.life = s.stay; if (near(s.x, s.y, 500)) fart(.1, .5, 'wet'); } break; } }
       else if (!s.back && !s.hole && terrain.some(p => p.solid && s.x > p.x && s.x < p.x + p.w && s.y > p.y && s.y < p.y + p.h)) bang = true;
       if (s.mine && s.life > 0 && !s.hole) {
         const e = enemies.find(q => { const K = D.KINDS[q.kind]; return alive(q) && !s.hit.has(q.i) && overlap(s.x, s.y + s.r, s.r * 2, s.r * 2, q.x, q.y, K.w, K.h); });
         const k = king.hp > 0 && king.a !== 8 && !s.hit.has(-1) && overlap(s.x, s.y + s.r, s.r * 2, s.r * 2, king.x, king.y, 110 * big(), 235 * big());
-        if (e || k) { const i = e ? e.i : -1; if (!s.pierce) bang = true; s.hit.add(i); if (!s.blast) strike(i, s.dmg, s.fx); }
+        if (e || k) { const i = e ? e.i : -1; if (!s.pierce) bang = true; s.hit.add(i); if (s.stay) s.vx = 0; // drops right at the baddie's feet
+          if (!s.blast) strike(i, s.dmg, s.fx); }
       }
       if (bang) {
         s.life = 0; puff(s.x, s.y, s.blast ? 16 : 4, s.col, s.blast ? 28 * s.blast / 95 : 10, s.blast ? 210 * s.blast / 95 : 80);
@@ -454,7 +461,7 @@ function runThings(dt) {
   beams = beams.filter(q => q.life > 0);
   for (const q of bolts) q.life -= dt; bolts = bolts.filter(q => q.life > 0);
   if (pull && (pull.life -= dt) <= 0) pull = null;
-  for (const g of gases) { g.life -= dt; if (playing && g.life > .25 && Math.hypot(g.x - me.x, g.y - me.y + 30) < g.r * .8 + 10) hurt(1, g.x); }
+  for (const g of gases) { g.life -= dt; if (playing && g.life > .25 && !(suit().dry && g.r < 45) && Math.hypot(g.x - me.x, g.y - me.y + 30) < g.r * .8 + 10) hurt(1, g.x); }
   gases = gases.filter(g => g.life > 0);
   for (const s of shocks) { s.x += s.d * (370 + 8 * Math.min(12, lv.n)) * dt; if (playing && Math.abs(s.x - me.x) < 26 && me.y > s.y - 34 && me.y < s.y + 20) hurt(lv.hard.kingBite, s.x); }
   shocks = shocks.filter(s => s.x > lv.arena.x0 && s.x < lv.arena.x1);
@@ -650,7 +657,7 @@ function draw() {
   for (const q of bolts) { A.bolt(c, q.pts, q.life); if (q.cloud) A.cloud(c, q.pts[0][0], q.pts[0][1], 42, '#8b93a8', Math.min(1, q.life * 6)); }
   for (const q of claws) A.claw(c, q);
   for (const q of shocks) { const a = Math.sin(time * 40) * 4; A.poly(c, [[q.x - 22, q.y], [q.x - 10, q.y - 24 + a], [q.x, q.y - 12], [q.x + 9, q.y - 34 - a], [q.x + 22, q.y]], '#ff9a3c', '#c2410c', 4); }
-  for (const q of shots) { if (q.kind === 'gas') A.cloud(c, q.x, q.y, q.r * 1.3, '#a9d13a', .9); else A.shot(c, q, time); }
+  for (const q of shots) { if (q.kind === 'gas') A.cloud(c, q.x, q.y, q.r * 1.3, '#a9d13a', .9); else { if (q.look === 'yoyo') { const p = q.by === undefined ? me : players.get(q.by); if (p) A.line(c, [[p.x + p.face * 26, p.y - 38], [q.x, q.y]], A.INK, 2.5); } A.shot(c, q, time); } }
   for (const p of puffs) { const a = p.t / p.life; A.cloud(c, p.x, p.y, p.r * (.6 + a), p.col, (1 - a) * .85); }
   for (const t of texts) { c.globalAlpha = Math.min(1, t.life * 2); A.label(c, t.t, t.x, t.y, 21, t.col); } c.globalAlpha = 1;
   c.restore();
