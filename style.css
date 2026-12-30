@@ -5,8 +5,9 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#7acdfa}
 body{color:var(--ink);font:18px/1.35 "Patrick Hand","Comic Sans MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-button{font:17px/1 var(--mark);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:9px 12px 8px 13px;min-height:44px;padding:4px 14px;cursor:pointer;touch-action:manipulation}
-button:active{transform:translateY(2px)}button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+button,.btn{font:17px/1 var(--mark);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:9px 12px 8px 13px;min-height:44px;padding:4px 14px;cursor:pointer;touch-action:manipulation}
+.btn{display:grid;place-items:center;text-decoration:none}
+button:active,.btn:active{transform:translateY(2px)}button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
 button:disabled{opacity:.55;cursor:default}
 .big{min-height:62px;font-size:clamp(19px,5.6vw,25px);background:#6cc24a}.pink{background:#f7a8ea;font-size:21px}
 h1,h2{font-family:var(--mark);font-weight:400;margin:0}
