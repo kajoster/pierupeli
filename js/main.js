@@ -131,6 +131,7 @@ function play(m) {
   if (m.t === 'level') goLevel(m.n);
 }
 function goLevel(n) {
+  if (playing) window.tilasto?.(`taso ${n - 1} läpi`);
   const c = chests.find(q => q.king); if (playing && c.ready && !c.off) { save.coins += prize(c); save.wins++; }
   if (net.mode !== 'guest') save.level = n; save.best = Math.max(save.best, n); store();
   loadLevel(n); toStart(); runTime = 0; if (panel === 'win') close();
@@ -813,7 +814,7 @@ function showWin(prize) {
 let awake; // a sleeping screen would freeze the world for everyone, so keep it on
 async function stayAwake() { try { if (playing && !document.hidden && (!awake || awake.released)) awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed, fine */ } }
 document.addEventListener('visibilitychange', stayAwake);
-function begin() { loadLevel(save.level); toStart(); setTimeout(() => toast(`${title()}\n${lv.theme.name}`, 3000), 50); me.pet.x = 0; me.pet.y = -60; me.kills = 0; runTime = 0; playing = true; $('home').hidden = true; $('hud').hidden = false; $('pad').hidden = !(matchMedia('(any-pointer:coarse)').matches || 'ontouchstart' in window); close(); tune(); stayAwake(); }
+function begin() { loadLevel(save.level); toStart(); setTimeout(() => toast(`${title()}\n${lv.theme.name}`, 3000), 50); me.pet.x = 0; me.pet.y = -60; me.kills = 0; runTime = 0; playing = true; window.tilasto?.(net.mode === 'solo' ? 'yksin' : 'kavereiden kanssa'); $('home').hidden = true; $('hud').hidden = false; $('pad').hidden = !(matchMedia('(any-pointer:coarse)').matches || 'ontouchstart' in window); close(); tune(); stayAwake(); }
 function goHome() { awake?.release?.().catch(() => {}); awake = null; leave(); players.clear(); playing = false; close(); loadLevel(save.level); toStart(); home(); world(); $('home').hidden = false; $('hud').hidden = $('pad').hidden = true; tune(); }
 const tune = () => setTune(!playing ? '' : king.awake && king.hp > 0 && inArena(me) ? 'boss' : 'walk'); setInterval(tune, 500);
 function home() { $('bPlay').textContent = save.level > 1 ? `PLAY LEVEL ${save.level} · ${D.difficulty(save.level).name}` : 'PLAY'; $('bFirst').hidden = save.level < 2; }
