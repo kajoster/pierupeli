@@ -19,4 +19,4 @@ There is no build step. Prices, damage, outfits, pets, the list of Kings and how
 
 To try it on a computer, run `python3 -m http.server` in this folder and open the address it prints.
 
-Multiplayer connects the players' devices directly to each other (WebRTC), using the free PeerJS service to find each other. Coins and purchases are saved only in the player's own browser.
+Multiplayer connects the players' devices directly to each other (WebRTC), using the free PeerJS service to find each other. If the direct route does not open, `js/vara.js` carries the same messages encrypted through a public message service (test: `node test/reitti.js`). Coins and purchases are saved only in the player's own browser.
